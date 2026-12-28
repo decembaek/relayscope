@@ -1,0 +1,12 @@
+node_modules
+worker-configuration.d.ts
+cloudflare-env.d.ts
+.cloudflare
+dist
+docs/index.html
+coverage
+package-lock.json
+*.md
+test-results
+playwright-report
+reports

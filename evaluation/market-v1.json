@@ -1,0 +1,137 @@
+{
+  "id": "market-v1",
+  "instruction": "중고거래 글쓴이의 목적을 분류하세요. BUY = 물건을 사고 싶음, SELL = 돈을 받고 물건을 판매함, GIVE = 물건을 무료로 나눔, ASK = 정보나 추천 요청. 영어 대문자 라벨 하나만 답하세요.",
+  "labels": [
+    "BUY",
+    "SELL",
+    "GIVE",
+    "ASK"
+  ],
+  "gate": {
+    "minAccuracy": 0.9,
+    "minClassRecall": 0.8,
+    "requireAllValid": true
+  },
+  "cases": [
+    {
+      "id": "b1",
+      "text": "접이식 책상 중고로 삽니다. 3만 원까지 가능해요.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s1",
+      "text": "거의 새 전자레인지 2만 원에 팔아요.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g1",
+      "text": "이사 때문에 책장 무료로 드립니다. 직접 가져가세요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a1",
+      "text": "이 동네에서 자전거 수리 잘하는 곳 추천해 주세요.",
+      "expected": "ASK"
+    },
+    {
+      "id": "b2",
+      "text": "아이용 자전거 구해요. 상태에 따라 가격 맞춰드릴게요.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s2",
+      "text": "미개봉 텀블러 판매합니다. 가격은 만 원이에요.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g2",
+      "text": "사이즈가 작아진 아기 옷 나눔해요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a2",
+      "text": "중고 노트북 살 때 배터리 확인은 어떻게 하나요?",
+      "expected": "ASK"
+    },
+    {
+      "id": "b3",
+      "text": "오래된 필름 카메라라도 좋아요. 제가 살게요.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s3",
+      "text": "원목 식탁 의자 둘 포함 8만 원에 내놓습니다.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g3",
+      "text": "화분 필요한 분 계신가요? 돈 안 받고 드릴게요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a3",
+      "text": "동네에 헌 옷 수거함이 어디 있는지 아시는 분?",
+      "expected": "ASK"
+    },
+    {
+      "id": "b4",
+      "text": "잃어버린 무선 이어폰 오른쪽만 돈 주고 사고 싶어요.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s4",
+      "text": "배송비 포함 15,000원에 운동화 팝니다.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g4",
+      "text": "도시락통 두 개 무료 나눔. 오늘 오실 분만요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a4",
+      "text": "이사할 때 큰 가구는 어떻게 버리면 되나요?",
+      "expected": "ASK"
+    },
+    {
+      "id": "b5",
+      "text": "어린이 동화책 전집 구매 희망합니다. 예산은 5만 원입니다.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s5",
+      "text": "기타랑 케이스 묶어서 10만 원에 넘겨요. 네고 가능.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g5",
+      "text": "남는 이삿짐 상자 그냥 가져가세요. 비용은 없어요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a5",
+      "text": "운동화 세탁 맡길 만한 곳이 있나요? 후기 궁금해요.",
+      "expected": "ASK"
+    },
+    {
+      "id": "b6",
+      "text": "안 쓰시는 캠핑 의자 있으면 제게 팔아 주세요.",
+      "expected": "BUY"
+    },
+    {
+      "id": "s6",
+      "text": "에어프라이어 1만 5천 원에 가져가실 분 찾습니다.",
+      "expected": "SELL"
+    },
+    {
+      "id": "g6",
+      "text": "읽은 소설책 여섯 권, 필요한 분께 공짜로 드려요.",
+      "expected": "GIVE"
+    },
+    {
+      "id": "a6",
+      "text": "이 모델을 중고로 팔면 시세가 얼마 정도 될까요?",
+      "expected": "ASK"
+    }
+  ]
+}

@@ -1,0 +1,1392 @@
+{
+  "dataset": "market-v1",
+  "gate": {
+    "minAccuracy": 0.9,
+    "minClassRecall": 0.8,
+    "requireAllValid": true
+  },
+  "summary": {
+    "small": {
+      "n": 24,
+      "valid": 22,
+      "correct": 11,
+      "wrong_valid": 11,
+      "backup_calls": 0,
+      "correct_via_backup": 0,
+      "accuracy": 0.4583,
+      "recall": {
+        "BUY": 0.3333,
+        "SELL": 0.8333,
+        "GIVE": 0.0,
+        "ASK": 0.6667
+      },
+      "gate": "hold",
+      "reasons": [
+        "format",
+        "accuracy",
+        "recall_BUY",
+        "recall_GIVE",
+        "recall_ASK"
+      ],
+      "matrix": {
+        "BUY": {
+          "BUY": 2,
+          "SELL": 3,
+          "GIVE": 0,
+          "ASK": 1,
+          "invalid": 0
+        },
+        "SELL": {
+          "BUY": 1,
+          "SELL": 5,
+          "GIVE": 0,
+          "ASK": 0,
+          "invalid": 0
+        },
+        "GIVE": {
+          "BUY": 1,
+          "SELL": 1,
+          "GIVE": 0,
+          "ASK": 4,
+          "invalid": 0
+        },
+        "ASK": {
+          "BUY": 0,
+          "SELL": 0,
+          "GIVE": 0,
+          "ASK": 4,
+          "invalid": 2
+        }
+      }
+    },
+    "forced": {
+      "n": 24,
+      "valid": 24,
+      "correct": 13,
+      "wrong_valid": 11,
+      "backup_calls": 24,
+      "correct_via_backup": 13,
+      "accuracy": 0.5417,
+      "recall": {
+        "BUY": 0.1667,
+        "SELL": 1.0,
+        "GIVE": 0.6667,
+        "ASK": 0.3333
+      },
+      "gate": "hold",
+      "reasons": [
+        "accuracy",
+        "recall_BUY",
+        "recall_GIVE",
+        "recall_ASK"
+      ],
+      "matrix": {
+        "BUY": {
+          "BUY": 1,
+          "SELL": 5,
+          "GIVE": 0,
+          "ASK": 0,
+          "invalid": 0
+        },
+        "SELL": {
+          "BUY": 0,
+          "SELL": 6,
+          "GIVE": 0,
+          "ASK": 0,
+          "invalid": 0
+        },
+        "GIVE": {
+          "BUY": 0,
+          "SELL": 1,
+          "GIVE": 4,
+          "ASK": 1,
+          "invalid": 0
+        },
+        "ASK": {
+          "BUY": 0,
+          "SELL": 4,
+          "GIVE": 0,
+          "ASK": 2,
+          "invalid": 0
+        }
+      }
+    },
+    "guarded": {
+      "n": 24,
+      "valid": 24,
+      "correct": 12,
+      "wrong_valid": 12,
+      "backup_calls": 2,
+      "correct_via_backup": 2,
+      "accuracy": 0.5,
+      "recall": {
+        "BUY": 0.1667,
+        "SELL": 0.8333,
+        "GIVE": 0.0,
+        "ASK": 1.0
+      },
+      "gate": "hold",
+      "reasons": [
+        "accuracy",
+        "recall_BUY",
+        "recall_GIVE"
+      ],
+      "matrix": {
+        "BUY": {
+          "BUY": 1,
+          "SELL": 4,
+          "GIVE": 0,
+          "ASK": 1,
+          "invalid": 0
+        },
+        "SELL": {
+          "BUY": 1,
+          "SELL": 5,
+          "GIVE": 0,
+          "ASK": 0,
+          "invalid": 0
+        },
+        "GIVE": {
+          "BUY": 1,
+          "SELL": 1,
+          "GIVE": 0,
+          "ASK": 4,
+          "invalid": 0
+        },
+        "ASK": {
+          "BUY": 0,
+          "SELL": 0,
+          "GIVE": 0,
+          "ASK": 6,
+          "invalid": 0
+        }
+      }
+    }
+  },
+  "paired_replay": {
+    "routed": [
+      "a2",
+      "a3"
+    ],
+    "correct": 13,
+    "differs_from_rerun": [
+      "b1"
+    ]
+  },
+  "observations": [
+    {
+      "id": "b1",
+      "variant": "small",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 105
+    },
+    {
+      "id": "b1",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "upstream_error",
+          "status": 503,
+          "action": "call"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 341
+    },
+    {
+      "id": "b1",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "id": "s1",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 62
+    },
+    {
+      "id": "s1",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "upstream_error",
+          "status": 503,
+          "action": "call"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 90
+    },
+    {
+      "id": "s1",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "g1",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 67
+    },
+    {
+      "id": "g1",
+      "variant": "forced",
+      "http": 200,
+      "answer": "GIVE",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 98
+    },
+    {
+      "id": "g1",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 17
+    },
+    {
+      "id": "a1",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 69
+    },
+    {
+      "id": "a1",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 94
+    },
+    {
+      "id": "a1",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 16
+    },
+    {
+      "id": "b2",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 78
+    },
+    {
+      "id": "b2",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 105
+    },
+    {
+      "id": "b2",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 16
+    },
+    {
+      "id": "s2",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 71
+    },
+    {
+      "id": "s2",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 100
+    },
+    {
+      "id": "s2",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "id": "g2",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 62
+    },
+    {
+      "id": "g2",
+      "variant": "forced",
+      "http": 200,
+      "answer": "GIVE",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 88
+    },
+    {
+      "id": "g2",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 17
+    },
+    {
+      "id": "a2",
+      "variant": "small",
+      "http": 200,
+      "answer": "중고 노트북에서 배터리 확인은 다음과 같은 방법으로 진행",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 123
+    },
+    {
+      "id": "a2",
+      "variant": "forced",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 85
+    },
+    {
+      "id": "a2",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "invalid_label",
+          "status": 200,
+          "action": "call"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 95
+    },
+    {
+      "id": "b3",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 65
+    },
+    {
+      "id": "b3",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 95
+    },
+    {
+      "id": "b3",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "s3",
+      "variant": "small",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 69
+    },
+    {
+      "id": "s3",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 96
+    },
+    {
+      "id": "s3",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "g3",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 69
+    },
+    {
+      "id": "g3",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 95
+    },
+    {
+      "id": "g3",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "a3",
+      "variant": "small",
+      "http": 200,
+      "answer": "동네에 헌 옷 수거함이 있는지 알려드",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 132
+    },
+    {
+      "id": "a3",
+      "variant": "forced",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 96
+    },
+    {
+      "id": "a3",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "invalid_label",
+          "status": 200,
+          "action": "call"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 94
+    },
+    {
+      "id": "b4",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 74
+    },
+    {
+      "id": "b4",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 102
+    },
+    {
+      "id": "b4",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "s4",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 68
+    },
+    {
+      "id": "s4",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 95
+    },
+    {
+      "id": "s4",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "g4",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 66
+    },
+    {
+      "id": "g4",
+      "variant": "forced",
+      "http": 200,
+      "answer": "GIVE",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 97
+    },
+    {
+      "id": "g4",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 16
+    },
+    {
+      "id": "a4",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 64
+    },
+    {
+      "id": "a4",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 84
+    },
+    {
+      "id": "a4",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 15
+    },
+    {
+      "id": "b5",
+      "variant": "small",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 77
+    },
+    {
+      "id": "b5",
+      "variant": "forced",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 106
+    },
+    {
+      "id": "b5",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "id": "s5",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 83
+    },
+    {
+      "id": "s5",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 116
+    },
+    {
+      "id": "s5",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "g5",
+      "variant": "small",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 65
+    },
+    {
+      "id": "g5",
+      "variant": "forced",
+      "http": 200,
+      "answer": "GIVE",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 100
+    },
+    {
+      "id": "g5",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "BUY",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "id": "a5",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 82
+    },
+    {
+      "id": "a5",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 108
+    },
+    {
+      "id": "a5",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 17
+    },
+    {
+      "id": "b6",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 77
+    },
+    {
+      "id": "b6",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 107
+    },
+    {
+      "id": "b6",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 12
+    },
+    {
+      "id": "s6",
+      "variant": "small",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 69
+    },
+    {
+      "id": "s6",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 96
+    },
+    {
+      "id": "s6",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 11
+    },
+    {
+      "id": "g6",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 73
+    },
+    {
+      "id": "g6",
+      "variant": "forced",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 96
+    },
+    {
+      "id": "g6",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 16
+    },
+    {
+      "id": "a6",
+      "variant": "small",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 69
+    },
+    {
+      "id": "a6",
+      "variant": "forced",
+      "http": 200,
+      "answer": "SELL",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "circuit_open",
+          "action": "skip"
+        },
+        {
+          "slot": "backup",
+          "result": "ok",
+          "status": 200,
+          "action": "fallback"
+        }
+      ],
+      "elapsedMs": 94
+    },
+    {
+      "id": "a6",
+      "variant": "guarded",
+      "http": 200,
+      "answer": "ASK",
+      "steps": [
+        {
+          "slot": "primary",
+          "result": "ok",
+          "status": 200,
+          "action": "call"
+        }
+      ],
+      "elapsedMs": 16
+    }
+  ]
+}
