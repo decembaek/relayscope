@@ -1,0 +1,166 @@
+{
+  "model": "qwen-small",
+  "inputs": 6,
+  "completed": 12,
+  "exact": 4,
+  "outputs": [
+    {
+      "task": "echo",
+      "stream": false,
+      "path": [
+        "call",
+        "retry",
+        "fallback"
+      ],
+      "expected": "PONG",
+      "answer": "PING",
+      "exact": false,
+      "elapsed_ms": 98.97,
+      "first_delta_ms": null
+    },
+    {
+      "task": "echo",
+      "stream": true,
+      "path": [
+        "call",
+        "retry",
+        "fallback"
+      ],
+      "expected": "PONG",
+      "answer": "PING",
+      "exact": false,
+      "elapsed_ms": 80.15,
+      "first_delta_ms": 74.91
+    },
+    {
+      "task": "arithmetic",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "7",
+      "answer": "The integer result of 3 + 4 is 7.",
+      "exact": false,
+      "elapsed_ms": 117.61,
+      "first_delta_ms": null
+    },
+    {
+      "task": "arithmetic",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "7",
+      "answer": "The integer result of 3 + 4 is 7.",
+      "exact": false,
+      "elapsed_ms": 69.53,
+      "first_delta_ms": 5.38
+    },
+    {
+      "task": "category",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "PHONE",
+      "answer": "BOOK",
+      "exact": false,
+      "elapsed_ms": 74.46,
+      "first_delta_ms": null
+    },
+    {
+      "task": "category",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "PHONE",
+      "answer": "BOOK",
+      "exact": false,
+      "elapsed_ms": 10.57,
+      "first_delta_ms": 5.67
+    },
+    {
+      "task": "intent",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "BUY",
+      "answer": "BUY",
+      "exact": true,
+      "elapsed_ms": 75.55,
+      "first_delta_ms": null
+    },
+    {
+      "task": "intent",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "BUY",
+      "answer": "BUY",
+      "exact": true,
+      "elapsed_ms": 10.77,
+      "first_delta_ms": 5.71
+    },
+    {
+      "task": "price",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "4700",
+      "answer": "4700",
+      "exact": true,
+      "elapsed_ms": 90.57,
+      "first_delta_ms": null
+    },
+    {
+      "task": "price",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "4700",
+      "answer": "4700",
+      "exact": true,
+      "elapsed_ms": 25.15,
+      "first_delta_ms": 5.59
+    },
+    {
+      "task": "korean",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "책상",
+      "answer": "책상 팔어요",
+      "exact": false,
+      "elapsed_ms": 108.93,
+      "first_delta_ms": null
+    },
+    {
+      "task": "korean",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "책상",
+      "answer": "물건 이름만 한 단어로 답하면 \"책상\"입니다.",
+      "exact": false,
+      "elapsed_ms": 85.14,
+      "first_delta_ms": 6.5
+    }
+  ]
+}

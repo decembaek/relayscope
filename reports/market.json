@@ -1,5 +1,9 @@
 {
   "dataset": "market-v1",
+  "models": [
+    "qwen-small",
+    "qwen-large"
+  ],
   "gate": {
     "minAccuracy": 0.9,
     "minClassRecall": 0.8,
@@ -182,12 +186,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 105
+      "elapsed_ms": 206.87
     },
     {
       "id": "b1",
@@ -197,18 +201,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "upstream_error",
-          "status": 503,
-          "action": "call"
+          "status": 503
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 341
+      "elapsed_ms": 435.25
     },
     {
       "id": "b1",
@@ -218,12 +222,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 12
+      "elapsed_ms": 13.89
     },
     {
       "id": "s1",
@@ -233,12 +237,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 62
+      "elapsed_ms": 129.52
     },
     {
       "id": "s1",
@@ -248,18 +252,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "upstream_error",
-          "status": 503,
-          "action": "call"
+          "status": 503
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 90
+      "elapsed_ms": 122.56
     },
     {
       "id": "s1",
@@ -269,12 +273,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 12.27
     },
     {
       "id": "g1",
@@ -284,12 +288,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 67
+      "elapsed_ms": 85.38
     },
     {
       "id": "g1",
@@ -299,17 +303,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 98
+      "elapsed_ms": 128.67
     },
     {
       "id": "g1",
@@ -319,12 +324,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 17
+      "elapsed_ms": 21.37
     },
     {
       "id": "a1",
@@ -334,12 +339,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 69
+      "elapsed_ms": 85.6
     },
     {
       "id": "a1",
@@ -349,17 +354,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 94
+      "elapsed_ms": 153.16
     },
     {
       "id": "a1",
@@ -369,12 +375,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 16
+      "elapsed_ms": 18.94
     },
     {
       "id": "b2",
@@ -384,12 +390,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 78
+      "elapsed_ms": 104.02
     },
     {
       "id": "b2",
@@ -399,17 +405,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 105
+      "elapsed_ms": 124.36
     },
     {
       "id": "b2",
@@ -419,12 +426,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 16
+      "elapsed_ms": 17.07
     },
     {
       "id": "s2",
@@ -434,12 +441,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 71
+      "elapsed_ms": 114.93
     },
     {
       "id": "s2",
@@ -449,17 +456,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 100
+      "elapsed_ms": 127.03
     },
     {
       "id": "s2",
@@ -469,12 +477,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 12
+      "elapsed_ms": 12.04
     },
     {
       "id": "g2",
@@ -484,12 +492,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 62
+      "elapsed_ms": 76.42
     },
     {
       "id": "g2",
@@ -499,17 +507,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 88
+      "elapsed_ms": 105.66
     },
     {
       "id": "g2",
@@ -519,12 +528,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 17
+      "elapsed_ms": 17.77
     },
     {
       "id": "a2",
@@ -534,12 +543,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 123
+      "elapsed_ms": 194.04
     },
     {
       "id": "a2",
@@ -549,17 +558,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 85
+      "elapsed_ms": 102.78
     },
     {
       "id": "a2",
@@ -569,18 +579,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "invalid_label",
-          "status": 200,
-          "action": "call"
+          "status": 200
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 95
+      "elapsed_ms": 109.85
     },
     {
       "id": "b3",
@@ -590,12 +600,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 65
+      "elapsed_ms": 79.93
     },
     {
       "id": "b3",
@@ -605,17 +615,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 95
+      "elapsed_ms": 107.94
     },
     {
       "id": "b3",
@@ -625,12 +636,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.8
     },
     {
       "id": "s3",
@@ -640,12 +651,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 69
+      "elapsed_ms": 121.14
     },
     {
       "id": "s3",
@@ -655,17 +666,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 96
+      "elapsed_ms": 119.78
     },
     {
       "id": "s3",
@@ -675,12 +687,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.94
     },
     {
       "id": "g3",
@@ -690,12 +702,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 69
+      "elapsed_ms": 83.94
     },
     {
       "id": "g3",
@@ -705,17 +717,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 95
+      "elapsed_ms": 106.86
     },
     {
       "id": "g3",
@@ -725,12 +738,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.65
     },
     {
       "id": "a3",
@@ -740,12 +753,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 132
+      "elapsed_ms": 152.23
     },
     {
       "id": "a3",
@@ -755,17 +768,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 96
+      "elapsed_ms": 160.15
     },
     {
       "id": "a3",
@@ -775,18 +789,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "invalid_label",
-          "status": 200,
-          "action": "call"
+          "status": 200
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 94
+      "elapsed_ms": 110.34
     },
     {
       "id": "b4",
@@ -796,12 +810,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 74
+      "elapsed_ms": 95.14
     },
     {
       "id": "b4",
@@ -811,17 +825,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 102
+      "elapsed_ms": 120.62
     },
     {
       "id": "b4",
@@ -831,12 +846,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.47
     },
     {
       "id": "s4",
@@ -846,12 +861,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 68
+      "elapsed_ms": 80.61
     },
     {
       "id": "s4",
@@ -861,17 +876,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 95
+      "elapsed_ms": 141.0
     },
     {
       "id": "s4",
@@ -881,12 +897,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.76
     },
     {
       "id": "g4",
@@ -896,12 +912,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 66
+      "elapsed_ms": 80.78
     },
     {
       "id": "g4",
@@ -911,17 +927,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 97
+      "elapsed_ms": 112.41
     },
     {
       "id": "g4",
@@ -931,12 +948,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 16
+      "elapsed_ms": 17.14
     },
     {
       "id": "a4",
@@ -946,12 +963,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 64
+      "elapsed_ms": 84.32
     },
     {
       "id": "a4",
@@ -961,17 +978,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 84
+      "elapsed_ms": 101.78
     },
     {
       "id": "a4",
@@ -981,12 +999,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 15
+      "elapsed_ms": 16.92
     },
     {
       "id": "b5",
@@ -996,12 +1014,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 77
+      "elapsed_ms": 95.2
     },
     {
       "id": "b5",
@@ -1011,17 +1029,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 106
+      "elapsed_ms": 194.42
     },
     {
       "id": "b5",
@@ -1031,12 +1050,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 12
+      "elapsed_ms": 12.47
     },
     {
       "id": "s5",
@@ -1046,12 +1065,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 83
+      "elapsed_ms": 110.1
     },
     {
       "id": "s5",
@@ -1061,17 +1080,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 116
+      "elapsed_ms": 143.81
     },
     {
       "id": "s5",
@@ -1081,12 +1101,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 12.82
     },
     {
       "id": "g5",
@@ -1096,12 +1116,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 65
+      "elapsed_ms": 83.81
     },
     {
       "id": "g5",
@@ -1111,17 +1131,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 100
+      "elapsed_ms": 120.35
     },
     {
       "id": "g5",
@@ -1131,12 +1152,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 12
+      "elapsed_ms": 13.58
     },
     {
       "id": "a5",
@@ -1146,12 +1167,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 82
+      "elapsed_ms": 151.54
     },
     {
       "id": "a5",
@@ -1161,17 +1182,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 108
+      "elapsed_ms": 142.56
     },
     {
       "id": "a5",
@@ -1181,12 +1203,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 17
+      "elapsed_ms": 20.36
     },
     {
       "id": "b6",
@@ -1196,12 +1218,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 77
+      "elapsed_ms": 92.53
     },
     {
       "id": "b6",
@@ -1211,17 +1233,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 107
+      "elapsed_ms": 136.61
     },
     {
       "id": "b6",
@@ -1231,12 +1254,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 12
+      "elapsed_ms": 14.82
     },
     {
       "id": "s6",
@@ -1246,12 +1269,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 69
+      "elapsed_ms": 130.42
     },
     {
       "id": "s6",
@@ -1261,17 +1284,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 96
+      "elapsed_ms": 131.64
     },
     {
       "id": "s6",
@@ -1281,12 +1305,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 11
+      "elapsed_ms": 11.88
     },
     {
       "id": "g6",
@@ -1296,12 +1320,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 73
+      "elapsed_ms": 86.72
     },
     {
       "id": "g6",
@@ -1311,17 +1335,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 96
+      "elapsed_ms": 128.65
     },
     {
       "id": "g6",
@@ -1331,12 +1356,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 16
+      "elapsed_ms": 33.5
     },
     {
       "id": "a6",
@@ -1346,12 +1371,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 69
+      "elapsed_ms": 81.0
     },
     {
       "id": "a6",
@@ -1361,17 +1386,18 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "skip",
           "result": "circuit_open",
-          "action": "skip"
+          "status": null
         },
         {
           "slot": "backup",
+          "action": "fallback",
           "result": "ok",
-          "status": 200,
-          "action": "fallback"
+          "status": 200
         }
       ],
-      "elapsedMs": 94
+      "elapsed_ms": 103.18
     },
     {
       "id": "a6",
@@ -1381,12 +1407,12 @@
       "steps": [
         {
           "slot": "primary",
+          "action": "call",
           "result": "ok",
-          "status": 200,
-          "action": "call"
+          "status": 200
         }
       ],
-      "elapsedMs": 16
+      "elapsed_ms": 17.27
     }
   ]
 }

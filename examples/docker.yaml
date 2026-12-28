@@ -1,0 +1,6 @@
+# 컨테이너에서 호스트의 모델 서버로 연결하는 예시입니다.
+models:
+  - name: qwen2.5:3b
+    url: http://host.docker.internal:11434/v1
+  - name: llama-3.2-3b-instruct
+    url: http://host.docker.internal:1234/v1

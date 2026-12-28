@@ -1,0 +1,41 @@
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohttp==3.14.5
+    # via relayscope
+aiosignal==1.4.0
+    # via aiohttp
+annotated-types==0.9.0
+    # via pydantic
+attrs==26.1.0
+    # via aiohttp
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+idna==3.22
+    # via yarl
+multidict==7.3.0
+    # via
+    #   aiohttp
+    #   yarl
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+pydantic==2.14.4
+    # via relayscope
+pydantic-core==2.50.5
+    # via pydantic
+pyyaml==6.0.5
+    # via relayscope
+typing-extensions==4.16.0
+    # via
+    #   aiohttp
+    #   aiosignal
+    #   pydantic
+    #   pydantic-core
+    #   typing-inspection
+typing-inspection==0.4.5
+    # via pydantic
+yarl==1.25.1
+    # via aiohttp

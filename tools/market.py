@@ -1,4 +1,5 @@
 """Grade a paired Korean intent dataset and apply a service-specific offline release gate."""
+
 from __future__ import annotations
 
 import argparse
@@ -52,11 +53,17 @@ def grade(rows: list[dict], data: dict) -> dict:
             reasons.append("accuracy")
         reasons.extend("recall_" + k for k, v in recalls.items() if v < gate["minClassRecall"])
         result[variant] = {
-            "n": n, "valid": valid, "correct": correct, "wrong_valid": valid - correct,
-            "backup_calls": backup_calls, "correct_via_backup": recovered,
+            "n": n,
+            "valid": valid,
+            "correct": correct,
+            "wrong_valid": valid - correct,
+            "backup_calls": backup_calls,
+            "correct_via_backup": recovered,
             "accuracy": round(correct / n, 4),
             "recall": {k: round(v, 4) for k, v in recalls.items()},
-            "gate": "hold" if reasons else "pass", "reasons": reasons, "matrix": matrix,
+            "gate": "hold" if reasons else "pass",
+            "reasons": reasons,
+            "matrix": matrix,
         }
     return result
 
@@ -80,16 +87,21 @@ def paired(rows: list[dict], data: dict) -> dict:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("local-reports/market-raw.json"))
-    parser.add_argument("--out", type=Path, default=Path("local-reports/market.json"))
+    parser.add_argument("--input", type=Path, default=Path("local-reports/market.json"))
+    parser.add_argument("--out", type=Path, default=Path("local-reports/graded.json"))
     parser.add_argument("--require-pass", choices=VARIANTS)
     args = parser.parse_args()
     data = dataset()
     raw = json.loads(args.input.read_text(encoding="utf-8"))
     rows = raw if isinstance(raw, list) else raw["observations"]
     summary = grade(rows, data)
-    report = {"dataset": data["id"], "gate": data["gate"], "summary": summary,
-              "paired_replay": paired(rows, data), "observations": rows}
+    report = {
+        "dataset": data["id"],
+        "gate": data["gate"],
+        "summary": summary,
+        "paired_replay": paired(rows, data),
+        "observations": rows,
+    }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for name, entry in summary.items():

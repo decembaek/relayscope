@@ -1,0 +1,6 @@
+# 위에서부터 순서대로 호출합니다. 실제 서버의 모델명과 주소로 바꾸세요.
+models:
+  - name: qwen2.5:3b
+    url: http://127.0.0.1:11434/v1
+  - name: llama-3.2-3b-instruct
+    url: http://127.0.0.1:1234/v1

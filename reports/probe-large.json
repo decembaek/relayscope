@@ -1,0 +1,166 @@
+{
+  "model": "qwen-large",
+  "inputs": 6,
+  "completed": 12,
+  "exact": 8,
+  "outputs": [
+    {
+      "task": "echo",
+      "stream": false,
+      "path": [
+        "call",
+        "retry",
+        "fallback"
+      ],
+      "expected": "PONG",
+      "answer": "PONG",
+      "exact": true,
+      "elapsed_ms": 239.05,
+      "first_delta_ms": null
+    },
+    {
+      "task": "echo",
+      "stream": true,
+      "path": [
+        "call",
+        "retry",
+        "fallback"
+      ],
+      "expected": "PONG",
+      "answer": "PONG",
+      "exact": true,
+      "elapsed_ms": 108.37,
+      "first_delta_ms": 88.82
+    },
+    {
+      "task": "arithmetic",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "7",
+      "answer": "5",
+      "exact": false,
+      "elapsed_ms": 83.55,
+      "first_delta_ms": null
+    },
+    {
+      "task": "arithmetic",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "7",
+      "answer": "5",
+      "exact": false,
+      "elapsed_ms": 21.22,
+      "first_delta_ms": 11.1
+    },
+    {
+      "task": "category",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "PHONE",
+      "answer": "PHONE",
+      "exact": true,
+      "elapsed_ms": 117.24,
+      "first_delta_ms": null
+    },
+    {
+      "task": "category",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "PHONE",
+      "answer": "PHONE",
+      "exact": true,
+      "elapsed_ms": 21.1,
+      "first_delta_ms": 10.9
+    },
+    {
+      "task": "intent",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "BUY",
+      "answer": "BUY",
+      "exact": true,
+      "elapsed_ms": 113.01,
+      "first_delta_ms": null
+    },
+    {
+      "task": "intent",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "BUY",
+      "answer": "BUY",
+      "exact": true,
+      "elapsed_ms": 20.18,
+      "first_delta_ms": 11.09
+    },
+    {
+      "task": "price",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "4700",
+      "answer": "4700",
+      "exact": true,
+      "elapsed_ms": 126.12,
+      "first_delta_ms": null
+    },
+    {
+      "task": "price",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "4700",
+      "answer": "4700",
+      "exact": true,
+      "elapsed_ms": 47.95,
+      "first_delta_ms": 10.49
+    },
+    {
+      "task": "korean",
+      "stream": false,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "책상",
+      "answer": " desks",
+      "exact": false,
+      "elapsed_ms": 112.0,
+      "first_delta_ms": null
+    },
+    {
+      "task": "korean",
+      "stream": true,
+      "path": [
+        "skip",
+        "fallback"
+      ],
+      "expected": "책상",
+      "answer": " desks",
+      "exact": false,
+      "elapsed_ms": 19.27,
+      "first_delta_ms": 9.81
+    }
+  ]
+}

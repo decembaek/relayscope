@@ -1,0 +1,19 @@
+services:
+  gateway:
+    build: .
+    command: ["--host", "0.0.0.0", "--allow-unauthenticated"]
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - "${RELAY_CONFIG:-./examples/docker.yaml}:/app/gateway.yaml:ro"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8787/healthz',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

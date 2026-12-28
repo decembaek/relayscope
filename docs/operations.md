@@ -1,102 +1,122 @@
-# API와 운영 가이드
+# YAML 설정과 운영
 
-[처음으로](../README.md) · [실험 재현](evaluation.md)
+[처음으로](../README.md) · [실험 기록](evaluation.md)
 
-## 실행 환경
+## 최소 설정
 
-| 환경 | 모델 호출 | 상태 저장 | 시작 |
-|---|---|---|---|
-| 브라우저 | 모의 응답 | 현재 탭 메모리 | [index.html](index.html)을 내려받아 열기 |
-| 로컬 실험실 | 모의 응답 | 로컬 Durable Object의 SQLite | `npm run dev` |
-| 외부 연결 모드 | 운영자가 지정한 모델 | 실행 환경의 Durable Object | `npm run dev:live` |
-| CI 검증 | 외부 요청을 가로채 고정 응답 반환 | Miniflare SQLite | `npm run test:bundle` |
+`relayscope --init my.local.yaml`로 파일을 만들고 이름과 주소를 수정합니다. `--init`은 기존 파일을 덮어쓰지 않습니다. `*.local.yaml`은 이 저장소의 커밋 대상에서 제외됩니다.
 
-`live`는 빌드 설정의 이름입니다. `npm run build -- --mode live`는 로컬 파일만 만듭니다. 외부 모델에 연결하려면 실제 계정과 인증 정보가 필요하고 호출 비용이 발생할 수 있습니다. 웹 실험실에는 실서비스 키 입력란이 없으며 외부 모델을 호출하지 않습니다.
-
-## API
-
-`GET /healthz`는 이름과 실행 모드만 반환합니다. 키 유효성, 모델 상태, 배포 준비 상태를 보장하지 않습니다. 아래 경로에는 모두 `Authorization: Bearer <서비스 키>`가 필요합니다.
-
-| 경로 | 역할 |
-|---|---|
-| `GET /v1/models` | 서비스가 쓸 수 있는 논리 모델 `chat` |
-| `POST /v1/chat/completions` | JSON 요청을 받아 Chat Completions 형식의 JSON 또는 SSE를 반환 |
-| `GET /v1/traces` | 이 서비스와 정책 버전의 최근 100개 라우팅 기록과 회로 상태 |
-
-`Content-Type: application/json`을 사용합니다. 요청은 64 KiB까지, 메시지는 1~64개까지 받습니다. 각 메시지의 `role`은 `user`, `assistant`, `system` 중 하나이며 `content`는 길이 1~24,000인 문자열입니다. 응답은 업스트림별 2 MiB로 제한합니다.
-
-```json
-{
-  "model": "chat",
-  "messages": [{"role": "user", "content": "한 문장으로 대답해 주세요."}],
-  "temperature": 0,
-  "max_tokens": 128,
-  "stream": false
-}
+```yaml
+models:
+  - name: local-chat
+    url: http://127.0.0.1:8000/v1
+  - name: standby-chat
+    url: http://127.0.0.1:8001/v1
 ```
-
-`temperature`는 0~2, `max_tokens`는 1~4096(기본 512), `stream`의 기본값은 `false`입니다. 도구, 이미지, `response_format` 등 알 수 없는 필드는 400으로 거절합니다. 텍스트 일부를 보낸 이후의 SSE 오류는 HTTP 상태가 이미 200일 수 있습니다. `data: [DONE]`과 종료 사유를 확인하고, 오류 이벤트 또는 이른 연결 종료는 미완료로 처리하세요.
-
-**응답 헤더**
-
-- `x-relay-trace`와 `x-relay-version`으로 한 요청과 정책 버전을 식별합니다.
-- `x-relay-path`는 `call,retry,fallback`과 같은 단계 순서이고 `x-relay-attempts`는 `skip`을 뺀 호출 수입니다. `x-relay-slot`은 마지막 단계의 대상입니다.
-- `x-relay-remaining`은 서비스가 현재 분에 더 보낼 수 있는 요청 수입니다. 내부 재시도는 이 한도를 추가로 사용하지 않습니다. 서비스 한도에 걸리면 모델에 보내기 전에 429와 `Retry-After`를 반환합니다.
-- 인증이나 본문 검증에서 거절한 요청은 라우터에 도달하지 않아 추적 ID가 없습니다.
-
-## 로컬 장애 주입
-
-`demo`와 `demo-support`는 각각 `catalog`와 `support`에 연결됩니다. 로컬 루프백에서만 lab 키를 허용합니다. `x-relay-run`(영문 소문자·숫자·밑줄·붙임표 1~48자)으로 실험 상태를 분리합니다. `/v1/traces`를 조회할 때도 같은 키, run, 정책을 사용하세요. UI는 임의의 run을 발급하므로 기본 curl 세션과 분리됩니다.
-
-- `x-relay-policy`는 `single`, `retry`, `failover`, `resilient` 중 하나이며 기본값은 `resilient`입니다.
-- `x-relay-scenario`는 `healthy`(기본), `transient`, `outage`, `all-down`, `rate-limit`, `timeout`, `invalid`, `denied`, `cut-before`, `cut-after` 중 하나입니다. 마지막 두 경우에는 `stream: true`가 필요합니다.
 
 ```sh
-curl -iN http://127.0.0.1:8787/v1/chat/completions \
-  -H 'Authorization: Bearer demo' -H 'Content-Type: application/json' \
-  -H 'x-relay-run: stream-demo' -H 'x-relay-scenario: cut-after' \
-  -d '{"model":"chat","stream":true,"messages":[{"role":"user","content":"hello"}]}'
-curl -s http://127.0.0.1:8787/v1/traces \
-  -H 'Authorization: Bearer demo' -H 'x-relay-run: stream-demo'
+relayscope --check my.local.yaml
+relayscope my.local.yaml --port 8787
 ```
 
-선택적으로 별도 Python 가상환경에 `openai==2.48.0`을 설치하고 `python3 tools/sdk_example.py`로 JSON·SSE를 검사할 수 있습니다. 클라이언트 재시도는 `max_retries=0`으로 끕니다. SDK와 라우터가 모두 재시도하면 호출 수가 곱해집니다.
+`--check`는 파일과 환경 변수만 검사합니다. 모델이 실제로 로드됐는지는 요청을 보내서 확인합니다. 중복된 YAML 키, 알 수 없는 옵션, 누락된 비밀 값은 시작 전에 거절합니다. 설정은 시작할 때 한 번 읽습니다.
 
-## Cloudflare AI Gateway 연결
-
-1. [Cloudflare REST API](https://developers.cloudflare.com/ai-gateway/usage/rest-api/)에서 지원하는 모델과 게이트웨이를 선택합니다. 해당 게이트웨이에 한정한 Individual AI Gateway Run 권한 등 필요한 범위의 토큰을 준비합니다. 제공자 연결과 결제 설정은 계정에서 확인합니다.
-2. 별도 예비 모델을 지정합니다. `backup`은 `primary`와 같은 Cloudflare 형식 또는 `compatible` 형식을 지원합니다. 같은 계정과 게이트웨이를 공유하면 그 경로 자체의 장애가 양쪽에 영향을 줄 수 있습니다. 다른 제공자에 데이터를 보내도 되는 서비스에서만 폴백을 허용하세요.
-3. 아래 예시를 **로컬** `.dev.vars.live`에 한 줄로 저장하고 값을 교체합니다. 예시의 계정, 호출 키, 모델, 주소는 모두 무효화된 예시입니다. 운영 키는 서비스마다 독립적으로 발급합니다. 저장소와 로그에 실제 키를 남기지 마세요.
-
-```dotenv
-RELAY_CONFIG='{"revision":"r1","services":[{"id":"catalog","policy":"failover","key":"<service-key>","rpm":60,"allowedLabels":["BUY","SELL","GIVE","ASK"]},{"id":"support","policy":"resilient","key":"<another-service-key>","rpm":30}],"primary":{"provider":"cloudflare","account":"<32-hex-account-id>","gateway":"my-gateway","model":"vendor/primary","token":"<gateway-token>"},"backup":{"provider":"compatible","origin":"https://standby.invalid","model":"vendor/backup","token":"<backup-token>"},"timeoutMs":8000,"budgetMs":30000}'
-```
-
-4. `npm run dev:live` 후 `GET /healthz`의 `mode`가 `live`인지 확인합니다. `GET /v1/models`에 서비스 키를 보내면 과금되는 추론 없이 설정과 인증을 검사할 수 있습니다. 설정 실패는 503, 인증 실패는 401입니다. `x-relay-*`와 `cf-aig-*`를 클라이언트가 보내면 400입니다.
-5. 외부 호출을 시작하기 전에는 예산, 로깅, 데이터 이전 범위와 모델별 출력 검사를 검토하세요. 배포하는 경우 `RELAY_CONFIG`는 서버의 비밀 바인딩으로만 제공합니다. 이 저장소는 자동 배포를 수행하지 않습니다.
-
-[스키마](../src/config.ts)는 서비스 1~32개, 중복 없는 서비스 ID와 32~160자 서비스 키(영문·숫자·밑줄·붙임표), 분당 한도 1~6000을 허용합니다. 실제 설정 크기는 비밀 바인딩 한도 안에 두세요. `compatible.origin`은 경로·쿼리·인증 정보·마지막 슬래시가 없는 HTTPS origin입니다. 서버가 `/v1/chat/completions`를 붙이고 리다이렉트를 따라가지 않습니다. 호출자가 입력한 주소나 헤더를 업스트림에 전달하지 않습니다.
-
-Cloudflare 어댑터는 `https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1/chat/completions`에 게이트웨이 ID와 별도 Bearer 토큰을 보냅니다. [시간 제한과 재시도](https://developers.cloudflare.com/ai-gateway/configuration/request-handling/)는 `cf-aig-request-timeout`과 `cf-aig-max-attempts: 1`로 요청합니다. `cf-aig-skip-cache: true`를 설정하고 `cf-aig-metadata`에 서비스, 버전, 추적 ID, 대상, 시도 번호를 넣습니다. [Cloudflare 내장 폴백](https://developers.cloudflare.com/ai-gateway/configuration/fallbacks/)과 별도로, 이 프로젝트는 **Worker에서** 요청별 전환 여부와 회로 상태를 결정합니다.
-
-## 호출 결정을 내리는 기준
-
-| 조건 | 처리 |
+| 입력하는 URL | 실제 POST 경로 |
 |---|---|
-| 네트워크 오류, 일반적인 5xx, 429 | 정책이 허용하면 주 모델만 최대 한 번 재시도합니다. 예비 모델과 복구 확인은 한 번만 호출합니다. |
-| `Retry-After` | 초 또는 HTTP 날짜를 읽습니다. 최소 50~99 ms 지터와 비교해 큰 값을 선택합니다. 250 ms를 넘기면 대기 재시도를 생략합니다. 회로를 쓰는 정책에서는 양의 힌트를 차단 시간으로 적용합니다(최대 하루). |
-| 408, 504, 시간 초과, 잘못된 JSON, 첫 텍스트 전 스트림 중단 | 같은 모델을 다시 호출하지 않고 남은 예산과 정책에 따라 다음 모델로 넘어갑니다. |
-| 일반 4xx, 인증 실패, 콘텐츠 필터, 명시적 거부 | 다른 모델에 원문을 다시 보내지 않습니다. 업스트림 인증 오류는 502로 변환하고 상세 내용은 숨깁니다. |
-| 첫 텍스트 전송 이후 연결 중단 | 다른 모델의 출력을 섞지 않습니다. `interrupted`를 기록하고 SSE 오류로 종료합니다. |
-| 호출자 취소 | 이후 전송을 중지하고 회로 실패로 세지 않습니다. 이미 보낸 요청에 대한 공급자 과금 취소는 보장되지 않습니다. |
-| `allowedLabels` 위반 | `stop`으로 끝나고 공백을 제외한 출력이 허용값 하나와 같은지 검사합니다. 위반 시 재시도 없이 폴백하며, 회로 실패로 세지 않습니다. 모두 위반하면 502입니다. |
+| `http://127.0.0.1:8000` | `http://127.0.0.1:8000/v1/chat/completions` |
+| `http://127.0.0.1:8000/v1/` | `http://127.0.0.1:8000/v1/chat/completions` |
+| `https://example.org/tenant/v1` | `https://example.org/tenant/v1/chat/completions` |
+| `https://example.org/api/chat/completions` | 입력 경로 그대로 |
 
-분류용 `allowedLabels`에는 서로 다른 대문자 식별자 2~32개를 지정합니다. 전체 라벨을 확인해야 하므로 이 서비스의 스트리밍 요청은 400으로 거절합니다. 형식이 맞는 오답은 실시간에 판별할 수 없습니다. 별도 [배포 전 평가](evaluation.md)를 사용하세요.
+대상은 OpenAI 호환 Chat Completions 형식을 제공해야 합니다. 공급자의 고유 프로토콜이나 네이티브 Ollama `/api/chat`은 변환하지 않습니다. URL에 사용자 정보나 쿼리·프래그먼트를 넣을 수 없고 리다이렉트를 따라가지 않습니다. 외부 서버에는 HTTPS를 사용하세요.
 
-## 상태와 운영 한계
+## 설정을 늘릴 때
 
-- 실험실의 단일 시도 제한은 320 ms, 전체 라우팅 예산은 1.5초입니다. 외부 연결 기본값은 8초와 30초입니다. 대기, 재시도, 스트리밍이 하나의 예산을 공유합니다. 주 모델에 배정할 때 예비 경로에 `min(시도 제한, 전체 예산 / 3)`을 남깁니다. 첫 텍스트 전송 후 스트리밍에는 전체 기한만 적용합니다. 인증·저장·네트워크 비용까지 포함한 사용자의 응답 시간 상한은 아닙니다.
-- `failover`와 `resilient`는 각 대상의 연속 실패 요청 두 건에 회로를 엽니다. 한 요청 안의 재시도를 두 번의 실패로 세지 않습니다. 기본 차단 시간은 실험실 6.5초, 외부 연결 15초입니다. 이후 복구 확인 한 건에만 만료 가능한 권한을 줍니다. 이전 세대의 늦은 응답은 현재 회로를 닫을 수 없습니다.
-- SQLite에는 모델·상태·시간·사용량 등 메타데이터만 기록합니다. `cf-aig-collect-log-payload: false`로 [Gateway 본문 저장 제외](https://developers.cloudflare.com/ai-gateway/observability/logging/)를 요청합니다. 공급자 자체의 기록, 청구 메타데이터, 플랫폼의 관측 설정은 별도로 검토해야 합니다.
-- 할당량·회로·기록을 하나의 서비스/정책 버전별 Durable Object가 관리합니다. 상태 조회에 실패하면 모델 호출을 막습니다. 호출 후 기록 저장은 최선형이므로 청구 원장에 사용할 수 없습니다. 키를 가진 서비스는 자기 기록을 볼 수 있습니다. 운영 전에는 조회 권한과 데이터 보존 주기를 따로 설계하는 편이 좋습니다.
-- `revision`을 바꾸면 새 한도 창과 회로로 시작합니다. 이전 버전으로 되돌리면 해당 버전의 기존 상태가 남아 있을 수 있습니다. 오래된 버전과 lab run의 자동 삭제, 고처리량 부하 검증, 지역별 비용 측정은 구현 범위에 포함되지 않았습니다.
+[전체 예시](../examples/advanced.yaml) · [Ollama 예시](../examples/ollama.yaml) · [llama.cpp 예시](../examples/llama-cpp.yaml) · [검증 코드](../src/relayscope/config.py)
+
+```yaml
+revision: product-v2
+models:
+  - name: local-chat
+    url: http://127.0.0.1:8000/v1
+    timeout_ms: 4000
+  - name: standby-chat
+    url: https://inference.example.org/v1
+    api_key_env: BACKUP_API_KEY
+    input_usd_per_million: 0.25
+    output_usd_per_million: 1.00
+  - name: local-classifier
+    url: http://127.0.0.1:8001/v1
+    route: intent
+labels:
+  intent: [BUY, SELL, GIVE, ASK]
+policy:
+  retries: 0
+  timeout_ms: 8000
+  deadline_ms: 20000
+  circuit_failures: 2
+  cooldown_ms: 15000
+  cache_ttl_s: 0
+  rpm: 120
+services:
+  - id: catalog
+    key_env: CATALOG_RELAY_KEY
+    routes: [chat, intent]
+    rpm: 30
+```
+
+- `name`은 업스트림 모델명입니다. `model`로 적을 수도 있습니다. `route`의 기본값은 `chat`입니다. 같은 라우트에 속한 모델을 파일에 등장하는 순서로 시도합니다. 라우트당 최대 8개입니다.
+- 클라이언트는 `model`에 `chat` 또는 `intent`처럼 라우트 이름을 보냅니다. 생략하면 `chat`입니다. 클라이언트가 공급자 주소와 정책을 선택할 수 없습니다.
+- 모델의 `api_key_env`는 공급자에게 보낼 Bearer 토큰의 **환경 변수 이름**입니다. 해당 필드를 생략하면 인증 헤더도 보내지 않습니다. 클라이언트가 제공한 인증 정보와 쿠키는 전달하지 않습니다.
+- `services`가 있으면 `/healthz`를 제외한 모든 API에 `Authorization: Bearer <서비스 키>`가 필요합니다. 키는 서비스별로 다른 충분히 긴 임의 문자열을 사용합니다. 최소 16자이며 `key_env`가 가리키는 환경 변수에서 읽습니다. `routes`를 생략하면 모든 라우트를 허용합니다.
+- `labels`가 있는 라우트에서는 일반 텍스트 JSON만 허용합니다. 공백을 제거한 응답이 허용한 값과 같고 `finish_reason`이 `stop`일 때만 통과합니다. 실패하면 다음 모델로 전환하며 같은 모델에 재시도하거나 장애로 세지 않습니다. 모든 후보가 형식 검사에서 탈락하면 502가 반환됩니다.
+- `log_requests: true`를 최상위에 추가하면 요청 종료 시 메타데이터 JSON을 표준 오류로 출력합니다. `revision`은 변경을 추적하기 위한 운영자 지정 문자열입니다.
+
+## 호출 정책
+
+| `policy` 필드 | 기본값 | 의미 |
+|---|---:|---|
+| `retries` | 1 | 주 모델이 최초 호출 후 재시도할 횟수. 0이면 즉시 폴백. 예비 모델의 기본값은 0이며 각 모델의 `retries`로 재정의 가능 |
+| `timeout_ms` | 8000 | 한 번의 요청에서 전체 JSON 또는 첫 유효 SSE 출력을 받을 때까지의 제한. 각 모델에서도 설정 가능 |
+| `deadline_ms` | 30000 | 재시도·대기·폴백·스트리밍을 합한 전체 라우팅 예산 |
+| `backoff_ms` | 75 | 재시도 전 기본 대기 시간. 시도마다 두 배로 늘리고 65~100% 사이의 지터 적용 |
+| `max_backoff_ms` | 500 | 재시도 대기 상한. 초과하면 대기 없이 다음 후보로 전환 |
+| `circuit_failures` | 2 | 연속 실패한 논리 요청 수. 0이면 차단 기능 해제 |
+| `cooldown_ms` | 15000 | 차단 후 복구 확인까지의 시간 |
+| `rpm` | 0 | 서비스별 분당 요청 수. 0이면 무제한. 동일 요청의 내부 시도는 추가 차감하지 않음 |
+| `max_in_flight` | 64 | 프로세스 전체의 동시 요청 한도. 초과 시 503 |
+| `cache_ttl_s` | 0 | 응답 캐시 유효 시간. 0이면 캐시 해제 |
+
+다음 후보가 있으면 남은 예산의 1/3과 기본 시도 제한 중 작은 값을 다음 후보를 위해 남깁니다. 오류의 `Retry-After`가 초 또는 HTTP 날짜로 제공되면 최대 하루까지 인정합니다. 지터보다 긴 대기 시간을 요구하면 공급자 값을 우선하며, 허용한 대기 상한을 넘기는 경우 현재 모델의 재시도를 건너뜁니다. 차단 기능이 켜져 있으면 최종 실패에서 받은 대기 힌트만큼 해당 경로를 차단합니다.
+
+재시도를 두 번 했더라도 한 요청의 최종 실패 한 건으로 판단합니다. 차단이 끝날 때 단 하나의 요청만 해당 모델을 시험합니다. 나머지는 다음 모델로 넘어갑니다. 늦게 도착한 이전 요청의 결과는 새 회로 상태를 덮어쓸 수 없습니다. 전체 시간 초과와 호출자 취소는 이후 전송을 중단합니다. 이미 공급자에 전달한 입력의 처리나 과금 취소는 보장할 수 없습니다.
+
+## API와 진단
+
+| 경로 | 반환값 |
+|---|---|
+| `GET /healthz` | 게이트웨이 프로세스 상태 |
+| `GET /v1/models` | 현재 서비스에 허용한 라우트 |
+| `POST /v1/chat/completions` | 표준 JSON 또는 `stream: true`인 SSE 응답 |
+| `GET /v1/traces` | 현재 서비스의 최근 100개 요청과 회로·누적 지표 |
+| `GET /metrics` | 현재 서비스의 Prometheus 카운터 |
+
+```sh
+curl -N http://127.0.0.1:8787/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"chat","messages":[{"role":"user","content":"안녕하세요"}],"stream":true}'
+curl -s http://127.0.0.1:8787/v1/traces
+curl -s http://127.0.0.1:8787/metrics
+```
+
+응답의 `X-Relay-Trace`를 추적 기록의 `id`와 연결하세요. `X-Relay-Path`에는 `call`, `retry`, `fallback`, `skip`, `probe` 등의 순서가 들어갑니다. `X-Relay-Attempts`는 차단으로 생략한 시도를 빼고 셉니다. `X-Relay-Model`은 마지막 대상 모델이며 `X-Relay-Cache`는 `hit`, `miss` 또는 `bypass`입니다. `X-Relay-Revision`은 서버가 읽은 설정 버전입니다.
+
+입력 본문은 1 MiB 미만, 업스트림 응답은 8 MiB 이하, SSE 이벤트는 512 KiB 이하로 제한합니다. 한 개의 선택지와 일반 텍스트 또는 함수 도구 요청을 지원합니다. 게이트웨이는 도구를 실행하지 않습니다. 첫 텍스트나 도구 호출 조각을 보낸 이후 실패하면 오류 이벤트로 끝내고 다른 모델의 답을 덧붙이지 않습니다. HTTP 200이라도 종료 사유와 `data: [DONE]`을 함께 확인하세요. 지원하는 필드는 [프로토콜 코드](../src/relayscope/protocol.py)에 있습니다.
+
+### 운영 한계
+
+- 서비스별 상태, 회로, 캐시와 카운터는 **단일 프로세스 메모리**에 있습니다. 프로세스 재시작 시 초기화됩니다. 여러 인스턴스에서 전역 한도나 회로를 보장하지 않습니다.
+- 캐시는 기본적으로 꺼져 있습니다. 켠 경우 `temperature: 0`을 명시한 비스트리밍·도구 없는 요청 중 주 모델이 성공한 응답만 메모리에 보관합니다. 전체 128건 또는 8 MiB까지 보관합니다. 캐시를 사용하면 응답 텍스트가 메모리에 남습니다. 공유 데이터의 접근 경계를 서비스 키로 구분하고 민감한 요청에는 `Cache-Control: no-store`를 사용하세요.
+- 공급자가 보고한 토큰 수만 집계합니다. 입력·출력 가격을 모두 지정하고 사용량이 있는 경우에만 비용을 추정합니다. `unpriced_calls`가 있으면 총비용이 과소 집계될 수 있습니다.
+- 공개 인터넷용 인증·TLS 종단·다중 인스턴스 운영은 별도 설계가 필요합니다. 인증 없이 기본 루프백 외부로 바인딩하려면 명시적인 `--allow-unauthenticated`가 필요합니다. 기본 Compose 파일은 호스트의 127.0.0.1에만 포트를 매핑합니다. 다른 컨테이너가 같은 네트워크에 연결될 수 있는 환경에서는 서비스 키를 설정하세요.
+- 기본 Compose 예시는 키가 없는 로컬 모델용입니다. 키가 필요하면 Compose override의 `environment` 또는 `env_file`로 필요한 환경 변수만 전달하세요. 파일 이름만 넘기는 `RELAY_CONFIG`는 Compose가 읽는 YAML 마운트 경로입니다.

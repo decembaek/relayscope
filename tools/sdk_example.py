@@ -1,30 +1,30 @@
-"""Run with the optional openai package and a local lab Worker. No external API key."""
-import uuid
+"""Start the local gateway before running this example. Only the SDK is optional."""
+
+import os
 
 from openai import OpenAI
 
-from evaluate import validate_lab
 
-
-def main() -> None:
-    base = "http://127.0.0.1:8787"
-    validate_lab(base)
-    with OpenAI(base_url=base + "/v1", api_key="demo", max_retries=0, timeout=5) as api:
-        messages = [{"role": "user", "content": "hello"}]
-        headers = {"x-relay-run": uuid.uuid4().hex, "x-relay-scenario": "outage"}
-        result = api.chat.completions.create(model="chat", messages=messages, extra_headers=headers)
-        text = result.choices[0].message.content
-        print(result.id, text)
-        if not text or "Birch" not in text:
-            raise RuntimeError("Expected backup after primary errors")
-        headers["x-relay-scenario"] = "cut-before"
-        with api.chat.completions.create(
-            model="chat", messages=messages, stream=True, extra_headers=headers
+def main():
+    with OpenAI(
+        api_key=os.environ.get("RELAY_KEY", "local"),
+        base_url="http://127.0.0.1:8787/v1",
+        max_retries=0,
+        timeout=35,
+    ) as client:
+        messages = [{"role": "user", "content": "Reply with just PONG."}]
+        result = client.chat.completions.with_raw_response.create(
+            model="chat", messages=messages, max_tokens=16, temperature=0
+        )
+        print(result.headers["x-relay-path"], result.headers["x-relay-model"])
+        print(result.parse().choices[0].message.content)
+        with client.chat.completions.create(
+            model="chat", messages=messages, max_tokens=16, stream=True, temperature=0
         ) as stream:
-            text = "".join(chunk.choices[0].delta.content or "" for chunk in stream if chunk.choices)
-        print(text)
-        if "Birch" not in text:
-            raise RuntimeError("Expected recovery before the first visible delta")
+            for event in stream:
+                if event.choices:
+                    print(event.choices[0].delta.content or "", end="", flush=True)
+        print()
 
 
 if __name__ == "__main__":

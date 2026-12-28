@@ -1,51 +1,74 @@
-"""Recompute every published aggregate from raw samples. No model or network access."""
+"""Rebuild published metrics from observations, with no models or network access."""
+
 import json
-from collections import Counter
 from pathlib import Path
 
-from market import dataset, grade, paired
-from evaluate import CASES, POLICIES, guard, summarize
+from tools.evaluate import verify
+from tools.evaluate_models import TASKS
+from tools.market import dataset, grade, paired
+
+ROOT = Path(__file__).resolve().parents[1] / "reports"
 
 
-def check(condition, message):
-    if not condition:
-        raise ValueError(message)
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
 
 
-def verify():
-    root = Path(__file__).resolve().parents[1] / "reports"
-    report = json.loads((root / "run.json").read_text())
-    check(report["rounds"] == 5, "Published sample size changed")
-    samples = report["samples"]
-    check(len(samples) == 400, "Expected 400 isolated samples")
-    guard(samples)
-    for policy in POLICIES:
-        rows = [r for r in samples if r["policy"] == policy]
-        check(Counter(r["case"] for r in rows) == Counter(CASES * report["rounds"]), policy)
-        check(sorted(r["sample"] for r in rows) == list(range(100)), "Missing/duplicate sample")
-        check(summarize(rows) == report["summary"][policy], f"Stale summary for {policy}")
-    burst = report["shared_circuit_burst"]
-    check([r["attempts"] for r in burst] == [3, 3] + [1] * 6, "Unexpected breaker result")
-    for model in ("0.5b", "1.5b"):
-        probe = json.loads((root / f"qwen-{model}.json").read_text())
-        answers = probe["outputs"]
-        check(len(probe["traces"]) == len(answers) == probe["completed"] == 12, model)
-        check(len({(a["task"], a["stream"]) for a in answers}) == 12, model)
-        for answer, trace in zip(answers, probe["traces"]):
-            check(answer["exact"] == (answer["answer"].strip() == answer["expected"]), model)
-            check(answer["stream"] == trace["streamed"] and trace["outcome"] == "recovered", model)
-            check(trace["statuses"][-1] == 200 and answer["path"].endswith("fallback"), model)
-        exact = sum(a["answer"].strip() == a["expected"] for a in answers)
-        check(exact == probe["exact"], model)
-        check(probe["qualityGate"] == ("pass" if exact == 12 else "hold"), model)
+def load(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def verify_reports():
+    policy = load("run.json")
+    require(policy["rounds"] == 5, "Unexpected benchmark size")
+    verify(policy)
     data = dataset()
-    market = json.loads((root / "market.json").read_text())
-    check(market["dataset"] == data["id"] and market["gate"] == data["gate"], "Wrong gate")
+    market = load("market.json")
     rows = market["observations"]
-    check(market["summary"] == grade(rows, data), "Stale market summary")
-    check(market["paired_replay"] == paired(rows, data), "Stale paired comparison")
-    print("Verified 400 requests, 8 burst requests, 24 format probes and 72 classification runs.")
+    require(
+        market["dataset"] == data["id"] and market["gate"] == data["gate"], "Market inputs changed"
+    )
+    require(grade(rows, data) == market["summary"], "Stale market results")
+    require(paired(rows, data) == market["paired_replay"], "Stale paired comparison")
+    probes = [load("probe-small.json"), load("probe-large.json")]
+    for report in probes:
+        obs = report["outputs"]
+        require(len(obs) == report["completed"] == 2 * len(TASKS), "Missing observation")
+        require(report["inputs"] == len(TASKS), "Input count")
+        expected = [(task, stream, answer) for task, _, answer in TASKS for stream in (False, True)]
+        require(
+            [(r["task"], r["stream"], r["expected"]) for r in obs] == expected,
+            "Probe inputs changed",
+        )
+        for r in obs:
+            require(r["path"][-1] == "fallback" and r["answer"].strip(), "Empty answer")
+            require((r["answer"].strip() == r["expected"]) == r["exact"], "Invalid exact match")
+        require(sum(r["exact"] for r in obs) == report["exact"], "Stale accuracy")
+    recovery = load("process-recovery.json")["requests"]
+    require(
+        [r["path"] for r in recovery]
+        == [
+            "call",
+            "call",
+            "call,retry,fallback",
+            "call,retry,fallback",
+            "skip,fallback",
+            "probe",
+            "call",
+        ],
+        "Recovery sequence changed",
+    )
+    require(all(r["steps"][-1] == "ok" for r in recovery), "Incomplete recovery")
+    require(
+        [x["model"] for x in recovery] == [probes[i]["model"] for i in (0, 0, 1, 1, 1, 0, 0)],
+        "Wrong model selected",
+    )
 
 
 if __name__ == "__main__":
-    verify()
+    verify_reports()
+    print(
+        "Verified 400 HTTP requests, 8 burst requests, 7 process-recovery requests, "
+        "24 model probes and 72 classification requests."
+    )

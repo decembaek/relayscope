@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!src/
+!src/relayscope/
+!src/relayscope/*.py
+!examples/
+!examples/docker.yaml

@@ -1,0 +1,87 @@
+{
+  "environment": "two loopback llama.cpp processes; primary stopped after request 2 and restarted after request 5",
+  "requests": [
+    {
+      "stream": false,
+      "path": "call",
+      "model": "qwen-small",
+      "result": "primary",
+      "latency_ms": 88.25,
+      "first_delta_ms": null,
+      "steps": [
+        "ok"
+      ]
+    },
+    {
+      "stream": true,
+      "path": "call",
+      "model": "qwen-small",
+      "result": "primary",
+      "latency_ms": 25.71,
+      "first_delta_ms": 7.31,
+      "steps": [
+        "ok"
+      ]
+    },
+    {
+      "stream": false,
+      "path": "call,retry,fallback",
+      "model": "qwen-large",
+      "result": "recovered",
+      "latency_ms": 136.58,
+      "first_delta_ms": null,
+      "steps": [
+        "network",
+        "network",
+        "ok"
+      ]
+    },
+    {
+      "stream": true,
+      "path": "call,retry,fallback",
+      "model": "qwen-large",
+      "result": "recovered",
+      "latency_ms": 158.97,
+      "first_delta_ms": 79.88,
+      "steps": [
+        "network",
+        "network",
+        "ok"
+      ]
+    },
+    {
+      "stream": false,
+      "path": "skip,fallback",
+      "model": "qwen-large",
+      "result": "recovered",
+      "latency_ms": 107.02,
+      "first_delta_ms": null,
+      "steps": [
+        "circuit_open",
+        "ok"
+      ]
+    },
+    {
+      "stream": false,
+      "path": "probe",
+      "model": "qwen-small",
+      "result": "primary",
+      "latency_ms": 104.79,
+      "first_delta_ms": null,
+      "steps": [
+        "ok"
+      ]
+    },
+    {
+      "stream": true,
+      "path": "call",
+      "model": "qwen-small",
+      "result": "primary",
+      "latency_ms": 39.32,
+      "first_delta_ms": 8.05,
+      "steps": [
+        "ok"
+      ]
+    }
+  ]
+}

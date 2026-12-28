@@ -1,0 +1,10 @@
+# 같은 서버의 두 모델도 설정할 수 있습니다.
+models:
+  - name: qwen2.5:3b
+    url: http://127.0.0.1:11434
+  - name: llama3.2:3b
+    url: http://127.0.0.1:11434
+policy:
+  timeout_ms: 30000
+  deadline_ms: 65000
+  retries: 0

@@ -1,0 +1,41 @@
+# 각 route 안에서 먼저 나온 항목이 주 모델입니다.
+revision: support-v1
+models:
+  - name: qwen2.5:3b
+    url: http://127.0.0.1:11434/v1
+    timeout_ms: 5000
+  - name: other-model
+    url: https://inference.example.com/v1/chat/completions
+    api_key_env: BACKUP_API_KEY
+    retries: 0
+  - route: intent
+    name: qwen2.5:1.5b
+    url: http://127.0.0.1:11434
+  - route: intent
+    name: qwen2.5:3b
+    url: http://127.0.0.1:11434
+
+policy:
+  timeout_ms: 8000
+  deadline_ms: 30000
+  retries: 1
+  backoff_ms: 75
+  max_backoff_ms: 500
+  circuit_failures: 2
+  cooldown_ms: 15000
+  cache_ttl_s: 0
+  max_in_flight: 64
+  rpm: 120
+
+# 등록한 서비스만 요청과 기록 조회가 가능합니다.
+services:
+  - id: support
+    key_env: SUPPORT_RELAY_KEY
+    routes: [chat, intent]
+  - id: catalog
+    key_env: CATALOG_RELAY_KEY
+    routes: [intent]
+    rpm: 30
+
+labels:
+  intent: [BUY, SELL, GIVE, ASK]
