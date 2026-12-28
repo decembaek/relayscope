@@ -4,9 +4,11 @@
 
 RelayScope는 서비스마다 호출 정책을 설정하고, 같은 장애를 재현해 완료율·지연 시간·답변 품질을 비교하는 AI 게이트웨이입니다. Cloudflare Workers에서 실행합니다. 클라이언트는 하나의 모델 이름 `chat`을 사용합니다.
 
+[**장애 실험실 열기**](https://decembaek.github.io/relayscope/) · [**중고거래 분류 평가 보기**](https://decembaek.github.io/relayscope/#quality) · [정책 비교](https://decembaek.github.io/relayscope/#compare)
+
 [오프라인 데모 내려받기](https://github.com/decembaek/relayscope/raw/refs/heads/main/docs/index.html) · [실험 결과와 재현 절차](docs/evaluation.md) · [API와 Cloudflare 연결](docs/operations.md) · [CI](https://github.com/decembaek/relayscope/actions/workflows/ci.yml)
 
-![503을 반환한 주 모델에 한 번 더 요청한 뒤 예비 모델로 전환한 과정과 타임라인](docs/lab.png)
+[![503을 반환한 주 모델에 한 번 더 요청한 뒤 예비 모델로 전환한 과정과 타임라인](docs/lab.png)](https://decembaek.github.io/relayscope/)
 
 ## 먼저 해 볼 실험
 
