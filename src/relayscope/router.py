@@ -6,12 +6,12 @@ import asyncio
 import math
 import random
 import time
-from contextlib import aclosing
+from contextlib import AsyncExitStack, aclosing
 
 import aiohttp
 from aiohttp import web
 
-from .config import Model
+from .config import Backend, LocalModel
 from .protocol import (
     Failure,
     check_status,
@@ -21,6 +21,8 @@ from .protocol import (
     sse,
     stream_chunks,
 )
+from .runtime import LOCAL_URL
+from .serving import ServingManager
 from .state import Circuit, Record, State, Trace
 
 
@@ -42,10 +44,12 @@ class Transaction:
         request: web.Request,
         trace: Trace,
         payload: Record,
+        manager: ServingManager,
     ):
         self.state, self.policy = state, state.settings.policy
         self.session, self.request, self.payload = session, request, payload
         self.trace = trace
+        self.manager = manager
         self.deadline = trace.started + self.policy.deadline_ms / 1000
         self.labels = state.settings.labels.get(trace.route)
         self.stream: web.StreamResponse | None = None
@@ -76,15 +80,25 @@ class Transaction:
             self.trace.cache = "miss"
         return None
 
-    async def _send(self, model: Model, step: Record, cutoff: float) -> web.StreamResponse:
+    async def _send(self, model: Backend, step: Record, cutoff: float) -> web.StreamResponse:
         trace = self.trace
-        async with asyncio.timeout_at(cutoff) as timer:
+        async with asyncio.timeout_at(cutoff) as timer, AsyncExitStack() as stack:
+            if isinstance(model, LocalModel):
+                worker = await stack.enter_async_context(self.manager.lease(model, trace.service))
+                step["replica"] = worker.index
+                session = worker.session
+                if session is None:
+                    raise Failure("model_unavailable", 503, neutral=True)
+                url = LOCAL_URL + "/v1/chat/completions"
+                headers = {}
+            else:
+                session, url, headers = self.session, model.url, model.headers()
             # Never forward user headers, accept redirects or share provider cookies.
-            async with self.session.post(
-                model.url,
+            async with session.post(
+                url,
                 json={**self.payload, "model": model.name},
                 allow_redirects=False,
-                headers=model.headers(),
+                headers=headers,
             ) as response:
                 step["status"] = response.status
                 check_status(response)
@@ -121,7 +135,7 @@ class Transaction:
                     await self.stream.write_eof()
                     return self.stream
 
-    async def _try(self, model: Model, step: Record, cutoff: float) -> web.StreamResponse:
+    async def _try(self, model: Backend, step: Record, cutoff: float) -> web.StreamResponse:
         start = time.monotonic()
         try:
             return await self._send(model, step, cutoff)
@@ -168,8 +182,12 @@ class Transaction:
             headers["Retry-After"] = str(math.ceil(problem.after))
         return error(problem.status, problem.code, headers)
 
-    async def execute(self, chain: list[Model]) -> web.StreamResponse:
-        hit = self.cache_hit()
+    async def execute(self, chain: list[Backend]) -> web.StreamResponse:
+        primary = chain[0]
+        stopped = isinstance(primary, LocalModel) and (
+            self.manager.pools[primary.name].disabled or self.manager.pools[primary.name].draining
+        )
+        hit = None if stopped else self.cache_hit()
         if hit is not None:
             return hit
         trace, policy = self.trace, self.policy

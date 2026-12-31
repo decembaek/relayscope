@@ -1,0 +1,30 @@
+# Explicit setup downloads into the two named volumes. Normal startup is offline.
+services:
+  gateway:
+    build:
+      context: .
+      target: managed
+    command: ["--host", "0.0.0.0", "--allow-unauthenticated", "local.yaml"]
+    ports:
+      - "127.0.0.1:${RELAY_PORT:-8787}:8787"
+    volumes:
+      - "${RELAY_CONFIG:-./local.yaml}:/app/local.yaml:ro"
+      - weights:/app/models
+      - runtime:/state
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=256m
+    cap_drop: ["ALL"]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 25s
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8787/readyz',timeout=2)"]
+      start_period: 2m
+      interval: 10s
+      timeout: 3s
+      retries: 3
+volumes:
+  weights:
+  runtime:

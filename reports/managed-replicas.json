@@ -1,0 +1,62 @@
+{
+  "config": "local.yaml",
+  "model": "qwen-small",
+  "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "replicas": 2,
+  "gpu_layers": 0,
+  "events": [
+    "concurrent",
+    "concurrent",
+    "replica_0_killed",
+    "replica_0_rejoined"
+  ],
+  "requests": [
+    {
+      "route": "qwen-small",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 71.21
+    },
+    {
+      "route": "qwen-small",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 1,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 70.98
+    },
+    {
+      "route": "qwen-small",
+      "stream": true,
+      "model": "qwen-small",
+      "replica": 1,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 10.54
+    },
+    {
+      "route": "qwen-small",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 58.15
+    }
+  ],
+  "restarts": [
+    1,
+    0
+  ],
+  "children_reaped": true,
+  "environment": {
+    "gateway": "0.3.0",
+    "system": "Darwin",
+    "arch": "arm64",
+    "llama_cpp_build": "13368"
+  }
+}

@@ -1,4 +1,4 @@
-name: Gateway checks
+name: RelayScope Gateway checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -22,7 +22,9 @@ jobs:
       - run: uv run --no-sync ruff check src tests tools
       - run: uv run --no-sync ruff format --check src tests tools
       - run: uv run --no-sync pytest -q
-      - run: uv run --no-sync relayscope --check gateway.yaml
+      - run: uv run --no-sync relayscope-gateway --check gateway.yaml
+      - run: uv run --no-sync relayscope-gateway --check local.yaml
+      - run: uv run --no-sync relayscope --version
       - run: uv run --no-sync python -m tools.verify_reports
       - run: uv export --frozen --no-dev --no-emit-project --no-hashes --no-header | diff - requirements.txt
   docker:
@@ -33,9 +35,14 @@ jobs:
         with:
           persist-credentials: false
       - run: docker compose config -q
+      - run: docker compose -f compose.local.yaml config -q
+      - run: docker compose -p managed -f compose.local.yaml build
+      - run: docker compose -p managed -f compose.local.yaml run --rm --no-deps gateway --check local.yaml
       - run: docker compose build
       - run: docker compose run --rm --no-deps gateway --demo
       - run: docker compose up -d --wait --wait-timeout 50
       - run: curl --fail http://127.0.0.1:8787/v1/models
       - run: docker compose down
+        if: always()
+      - run: docker compose -p managed -f compose.local.yaml down -v
         if: always()

@@ -11,7 +11,7 @@ from typing import Any
 
 from aiohttp import ClientResponse
 
-from .config import Model
+from .config import Target
 from .state import Record, Trace, capture_usage
 
 MAX_RESPONSE = 8 * 1024 * 1024
@@ -218,7 +218,7 @@ def valid_tool(call: Any) -> bool:
 async def completion(
     response: ClientResponse,
     trace: Trace,
-    model: Model,
+    model: Target,
     step: Record,
     labels: list[str] | None,
     tools: bool,
@@ -298,7 +298,7 @@ def sse(body: Record) -> bytes:
 
 
 async def stream_chunks(
-    response: ClientResponse, trace: Trace, model: Model, step: Record, tools: bool
+    response: ClientResponse, trace: Trace, model: Target, step: Record, tools: bool
 ) -> AsyncIterator[bytes]:
     base = {**envelope(trace), "object": "chat.completion.chunk"}
     started = False

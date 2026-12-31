@@ -1,6 +1,7 @@
 .env
 .env.*
 *.local.yaml
+!/compose.local.yaml
 *.local.yml
 secrets*
 *.key
@@ -9,6 +10,8 @@ secrets*
 *.log
 *.sqlite*
 *.gguf
+models/
+.relay-download-*/
 *.onnx
 *.safetensors
 .venv/

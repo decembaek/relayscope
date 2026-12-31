@@ -11,7 +11,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Any
 
-from .config import Model, Settings
+from .config import Settings, Target
 
 log = logging.getLogger("relayscope")
 Record = dict[str, Any]
@@ -116,7 +116,7 @@ class Trace:
     def elapsed(self) -> float:
         return round(1000 * (time.monotonic() - self.started), 2)
 
-    def step(self, target: Model, index: int, action: str) -> Record:
+    def step(self, target: Target, index: int, action: str) -> Record:
         item = {
             "name": target.name,
             "index": index,
@@ -135,13 +135,18 @@ class Trace:
             "X-Relay-Trace": self.id,
             "X-Relay-Revision": self.revision,
             "X-Relay-Model": name,
+            **(
+                {"X-Relay-Replica": str(steps[-1]["replica"])}
+                if steps and "replica" in steps[-1]
+                else {}
+            ),
             "X-Relay-Path": ",".join(s["action"] for s in self.steps) or self.outcome,
             "X-Relay-Attempts": str(len(steps)),
             "X-Relay-Cache": self.cache,
         }
 
 
-def capture_usage(step: Record, model: Model, raw: Any):
+def capture_usage(step: Record, model: Target, raw: Any):
     if not isinstance(raw, dict):
         return
     prompt, completion = raw.get("prompt_tokens"), raw.get("completion_tokens")

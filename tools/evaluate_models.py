@@ -76,7 +76,9 @@ async def call(client, base, route, messages, stream=False):
 async def run_models(conf: Path, out: Path):
     models = load_config(conf).models
     if len(models) != 2 or any(
-        urlsplit(model.url).hostname not in {"localhost", "127.0.0.1", "::1"} or model.api_key_env
+        not isinstance(model, Model)
+        or urlsplit(model.url).hostname not in {"localhost", "127.0.0.1", "::1"}
+        or model.api_key_env
         for model in models
     ):
         raise ValueError("Use two keyless local servers only")

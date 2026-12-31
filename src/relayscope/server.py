@@ -12,9 +12,10 @@ from dataclasses import dataclass
 import aiohttp
 from aiohttp import web
 
-from .config import Settings
-from .protocol import loads, payload_error
+from .config import LocalModel, Settings
+from .protocol import Failure, loads, payload_error
 from .router import Transaction, error
+from .serving import ServingManager
 from .state import State, Trace
 
 
@@ -30,6 +31,7 @@ class Gateway:
         self.settings = settings
         self.state = State(settings)
         self.groups = settings.groups()
+        self.manager = ServingManager(settings)
         self.session: aiohttp.ClientSession
 
     async def session_context(self, app: web.Application) -> AsyncIterator[None]:
@@ -40,7 +42,50 @@ class Gateway:
             trust_env=False,
         ) as session:
             self.session = session
-            yield
+            try:
+                await self.manager.start()
+                yield
+            finally:
+                await self.manager.close()
+
+    async def ready(self, request: web.Request) -> web.Response:
+        ready = self.manager.available and not self.manager.closing
+        return web.json_response(
+            {"status": "ready" if ready else "unavailable"},
+            status=200 if ready else 503,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    async def admin(self, request: web.Request) -> web.Response:
+        key = self.settings.serving.admin_key()
+        auth = request.headers.getall("Authorization", [])
+        if not key:
+            return error(404, "not_found")
+        if (
+            len(auth) != 1
+            or not auth[0].isascii()
+            or not hmac.compare_digest(auth[0], "Bearer " + key)
+        ):
+            return error(401, "unauthorized", {"WWW-Authenticate": "Bearer"})
+        headers = {"Cache-Control": "no-store"}
+        if request.method in {"GET", "HEAD"}:
+            return web.json_response(
+                {
+                    "reserved_mib": self.manager.reserved,
+                    "memory_budget_mib": self.settings.serving.memory_budget_mib,
+                    "models": [pool.info(admin=True) for pool in self.manager.pools.values()],
+                },
+                headers=headers,
+            )
+        pool = self.manager.pools.get(request.match_info["name"])
+        action = request.match_info["action"]
+        if not pool or action not in {"start", "stop", "restart"}:
+            return error(404, "unknown_action_or_model")
+        try:
+            info = await self.manager.change(pool, action)
+        except Failure as exc:
+            return error(exc.status, exc.code)
+        return web.json_response(info, status=200 if action == "stop" else 202, headers=headers)
 
     def authenticate(self, request: web.Request) -> Principal | None:
         routes = list(self.groups)
@@ -82,9 +127,14 @@ class Gateway:
             return web.json_response(
                 self.state.history(who.id), headers={"Cache-Control": "no-store"}
             )
+        if request.path == "/v1/serving":
+            return web.json_response(
+                {"models": self.manager.status(who.routes, who.id)},
+                headers={"Cache-Control": "no-store"},
+            )
         if request.path == "/metrics":
             return web.Response(
-                text=self.state.metrics(who.id),
+                text=self.state.metrics(who.id) + self.manager.metrics(who.routes, who.id),
                 headers={"Cache-Control": "no-store"},
                 content_type="text/plain",
             )
@@ -104,6 +154,17 @@ class Gateway:
         route = body.get("model", "chat")
         if route not in who.routes:
             return error(404, "unknown_model")
+        if any(isinstance(m, LocalModel) for m in self.groups[route]):
+            # Do not allow a local runtime to dereference client-supplied media URLs.
+            for msg in body["messages"]:
+                parts = msg.get("content")
+                if isinstance(parts, list) and any(
+                    not isinstance(p, dict)
+                    or p.get("type") != "text"
+                    or not isinstance(p.get("text"), str)
+                    for p in parts
+                ):
+                    return error(400, "local_models_require_text")
         stream = body.get("stream", False)
         if route in self.settings.labels and (stream or body.get("tools")):
             return error(400, "labels_require_text_json")
@@ -124,7 +185,7 @@ class Gateway:
             return error(503, "gateway_busy", {**trace.headers(), "Retry-After": "1"})
         state.in_flight += 1
         try:
-            transaction = Transaction(state, self.session, request, trace, body)
+            transaction = Transaction(state, self.session, request, trace, body, self.manager)
             return await transaction.execute(self.groups[route])
         except asyncio.CancelledError:
             trace.outcome = trace.error = "cancelled"
@@ -135,15 +196,22 @@ class Gateway:
 
 
 async def health(request: web.Request) -> web.Response:
-    return web.json_response({"status": "ok", "name": "relayscope"})
+    return web.json_response({"status": "ok", "name": "RelayScope Gateway"})
+
+
+GATEWAY = web.AppKey("gateway", Gateway)
 
 
 def create_app(settings: Settings) -> web.Application:
     gateway = Gateway(settings)
     app = web.Application(client_max_size=1024 * 1024)
+    app[GATEWAY] = gateway
     app.cleanup_ctx.append(gateway.session_context)
     app.router.add_get("/healthz", health)
-    for path in ("/v1/models", "/v1/traces", "/metrics"):
+    app.router.add_get("/readyz", gateway.ready)
+    app.router.add_get("/admin/models", gateway.admin)
+    app.router.add_post("/admin/models/{name}/{action}", gateway.admin)
+    for path in ("/v1/models", "/v1/traces", "/v1/serving", "/metrics"):
         app.router.add_get(path, gateway.dispatch)
     app.router.add_post("/v1/chat/completions", gateway.dispatch)
     return app

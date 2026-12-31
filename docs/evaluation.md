@@ -4,7 +4,34 @@
 
 실험은 모두 로컬에서 실행했습니다. 게이트웨이와 모델 서버 사이에는 실제 HTTP 연결을 사용했습니다. 장애 정책 비교에서는 모의 제공자를 사용했고, 프로세스 복구와 분류 평가에는 로컬 언어 모델을 사용했습니다. 평가 문장은 직접 작성했습니다.
 
-## 1. 모델 서버가 실제로 종료될 때
+## 게이트웨이가 시작한 모델을 강제 종료하면
+
+[실험 코드](../tools/verify_serving.py) · [서빙 설정](../local.yaml) · [원본 검증](../tools/verify_reports.py)
+
+Mac의 Apple M4 Pro에서 llama.cpp b13368로 Qwen2.5 Instruct 0.5B와 1.5B를 실행했습니다. 두 모델을 이름으로 한 번씩 호출하고 `chat`이 0.5B를 선택하는지 확인했습니다. 그 뒤 실험용 0.5B 프로세스를 강제로 종료하고 재시작 대기 중에 `chat`으로 **새 스트리밍 요청**을 보냈습니다. 1.5B가 끝까지 응답했고 주 모델이 준비된 뒤 다음 요청은 다시 0.5B가 받았습니다.
+
+| 실행 설정 | 완료한 요청 | 주 모델 강제 종료부터 다시 준비될 때까지 |
+|---|---:|---:|
+| [자동](../reports/managed-auto.json) | 5/5 | 1,379.65 ms |
+| [CPU 전용](../reports/managed-cpu.json) | 5/5 | 1,466.96 ms |
+| [Metal MTL0 지정](../reports/managed-device.json) | 5/5 | 1,377.47 ms |
+
+각 설정에서 한 번씩 관측한 값입니다. 종료를 감지하고 1초 대기한 뒤 새 프로세스에서 모델을 로드하고 상태와 이름을 확인하는 시간까지 포함합니다. 응답 지연이나 운영 환경의 복구 보장 시간으로 해석할 수 없습니다. 이미 출력이 시작된 스트림은 다른 모델로 교체하지 않습니다.
+
+[복제본 실험](../reports/managed-replicas.json)에서는 0.5B CPU 복제본 두 개에 동시 요청 두 건을 보냈습니다. 각각 한 건을 처리했고, 0번 복제본을 종료하자 1번이 새 스트리밍 요청을 처리했습니다. 복구 후 0번이 다시 응답했습니다. 1번의 프로세스는 실험 중 유지됐습니다.
+
+```sh
+uv run relayscope-gateway --setup local.yaml
+uv run python -m tools.verify_serving
+uv run python -m tools.verify_serving --cpu
+uv run python -m tools.verify_serving --two-replicas
+# --devices 출력에 MTL0가 있는 환경에서만 실행
+uv run python -m tools.verify_serving --device MTL0
+```
+
+실험마다 임시 루프백 포트를 사용하고 직접 시작한 모델 서버만 종료합니다. 결과는 `local-reports/`에 저장됩니다. `uv run python -m tools.verify_reports`는 모델을 실행하지 않고 저장소의 관측 기록과 설정이 맞는지 검사합니다.
+
+## 1. 별도로 운영하는 두 서버에 URL로 연결한 실험
 
 [설정](../examples/llama-cpp.yaml) · [일곱 요청의 원본](../reports/process-recovery.json) · [Python SDK 클라이언트](../tools/sdk_example.py)
 
@@ -18,7 +45,7 @@
 | 6 | 주 서버 재시작과 차단 시간 만료 | `probe` | qwen-small |
 | 7 | 정상 복귀 | `call` | qwen-small |
 
-재현하려면 아래의 두 모델 서버를 시작한 후 `uv run relayscope examples/llama-cpp.yaml`을 실행합니다. 별도의 터미널에서 `uv run python -m tools.sdk_example`을 실행하면 일반 응답과 스트리밍이 한 건씩 발생합니다. 주 서버만 중지하고 같은 명령을 반복한 뒤 [README의 curl 예시](../README.md)를 한 번 실행합니다. 주 서버를 재시작하고 차단 시간 15초가 지나면 같은 SDK 명령으로 복귀를 확인할 수 있습니다.
+재현하려면 아래의 두 모델 서버를 시작한 후 `uv run relayscope-gateway examples/llama-cpp.yaml`을 실행합니다. 별도의 터미널에서 `uv run python -m tools.sdk_example`을 실행하면 일반 응답과 스트리밍이 한 건씩 발생합니다. 주 서버만 중지하고 같은 명령을 반복한 뒤 [README의 curl 예시](../README.md)를 한 번 실행합니다. 주 서버를 재시작하고 차단 시간 15초가 지나면 같은 SDK 명령으로 복귀를 확인할 수 있습니다.
 
 ## 2. 재시도 정책 비교
 

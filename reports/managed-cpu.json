@@ -1,0 +1,80 @@
+{
+  "config": "local.yaml",
+  "models": [
+    {
+      "name": "qwen-small",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "gpu_layers": 0,
+      "devices": null
+    },
+    {
+      "name": "qwen-large",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "gpu_layers": 0,
+      "devices": null
+    }
+  ],
+  "events": [
+    "direct",
+    "direct_stream",
+    "primary",
+    "primary_killed",
+    "primary_rejoined"
+  ],
+  "requests": [
+    {
+      "route": "qwen-small",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 59.23
+    },
+    {
+      "route": "qwen-large",
+      "stream": true,
+      "model": "qwen-large",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 142.41
+    },
+    {
+      "route": "chat",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 10.62
+    },
+    {
+      "route": "chat",
+      "stream": true,
+      "model": "qwen-large",
+      "replica": 0,
+      "path": "call,fallback",
+      "output_chars": 1,
+      "latency_ms": 17.45
+    },
+    {
+      "route": "chat",
+      "stream": false,
+      "model": "qwen-small",
+      "replica": 0,
+      "path": "call",
+      "output_chars": 1,
+      "latency_ms": 57.32
+    }
+  ],
+  "primary_restarts": 1,
+  "kill_to_ready_ms": 1466.96,
+  "children_reaped": true,
+  "environment": {
+    "gateway": "0.3.0",
+    "system": "Darwin",
+    "arch": "arm64",
+    "llama_cpp_build": "13368"
+  }
+}

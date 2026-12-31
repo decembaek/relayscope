@@ -1,0 +1,32 @@
+# Run relayscope-gateway --setup local.yaml once, then relayscope-gateway local.yaml.
+# "chat" tries both in order. Use "qwen-small" or "qwen-large" to select one directly.
+models:
+  - name: qwen-small
+    runtime: llama-cpp
+    model_path: ./models/qwen2.5-0.5b-instruct-q4_k_m.gguf
+    download_url: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf
+    sha256: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+    auto_start: true
+    gpu_layers: auto
+    threads: 4
+    replicas: 1
+    memory_mib: 1536
+    idle_timeout_s: 300
+  - name: qwen-large
+    runtime: llama-cpp
+    model_path: ./models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+    download_url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf
+    sha256: 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
+    auto_start: true
+    gpu_layers: auto
+    threads: 4
+    replicas: 1
+    memory_mib: 2560
+    idle_timeout_s: 300
+
+serving:
+  memory_budget_mib: 4096
+policy:
+  timeout_ms: 30000
+  deadline_ms: 65000
+  retries: 1

@@ -1,7 +1,7 @@
 aiohappyeyeballs==2.7.1
     # via aiohttp
 aiohttp==3.14.5
-    # via relayscope
+    # via relayscope-gateway
 aiosignal==1.4.0
     # via aiohttp
 annotated-types==0.9.0
@@ -23,11 +23,11 @@ propcache==0.5.4
     #   aiohttp
     #   yarl
 pydantic==2.14.4
-    # via relayscope
+    # via relayscope-gateway
 pydantic-core==2.50.5
     # via pydantic
 pyyaml==6.0.5
-    # via relayscope
+    # via relayscope-gateway
 typing-extensions==4.16.0
     # via
     #   aiohttp

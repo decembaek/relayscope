@@ -6,7 +6,7 @@ import os
 import re
 from collections import defaultdict
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
 import yaml
@@ -14,9 +14,11 @@ from pydantic import (
     AliasChoices,
     BaseModel,
     ConfigDict,
+    Discriminator,
     Field,
     PrivateAttr,
     SecretStr,
+    Tag,
     ValidationError,
     field_validator,
     model_validator,
@@ -65,20 +67,31 @@ def secret(name: str, *, client: bool = False) -> SecretStr:
     return SecretStr(value)
 
 
-class Model(Strict):
+class Target(Strict):
     name: str = Field(
         min_length=1,
         max_length=200,
         pattern=r"^[!-~]+$",
         validation_alias=AliasChoices("name", "model"),
     )
-    url: str = Field(min_length=1, max_length=2048)
     route: Identifier = "chat"
-    api_key_env: EnvName | None = None
     timeout_ms: Millis | None = None
     retries: Retries | None = None
     input_usd_per_million: float | None = Field(default=None, ge=0, le=10_000_000)
     output_usd_per_million: float | None = Field(default=None, ge=0, le=10_000_000)
+
+    @model_validator(mode="after")
+    def prices(self) -> Self:
+        if (self.input_usd_per_million is None) != (self.output_usd_per_million is None):
+            raise ValueError("specify both per-million prices or neither")
+        return self
+
+
+class Model(Target):
+    """A pre-existing HTTP server. No lifecycle ownership."""
+
+    url: str = Field(min_length=1, max_length=2048)
+    api_key_env: EnvName | None = None
     _key: SecretStr | None = PrivateAttr(default=None)
 
     @field_validator("url")
@@ -107,8 +120,6 @@ class Model(Strict):
 
     @model_validator(mode="after")
     def credentials(self) -> Self:
-        if (self.input_usd_per_million is None) != (self.output_usd_per_million is None):
-            raise ValueError("specify both per-million prices or neither")
         if self.api_key_env:
             self._key = secret(self.api_key_env)
         return self
@@ -117,6 +128,94 @@ class Model(Strict):
         if self._key is None:
             return {}
         return {"Authorization": "Bearer " + self._key.get_secret_value()}
+
+
+Device = Annotated[str, Field(pattern=r"^[a-zA-Z][a-zA-Z0-9_.:-]{0,47}$")]
+
+
+class LocalModel(Target):
+    """One model definition owns a pool, shared by the route and its direct name."""
+
+    runtime: Literal["llama-cpp"]
+    model_path: str = Field(min_length=1, max_length=4096)
+    download_url: str | None = Field(default=None, max_length=2048)
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    auto_start: bool = True
+    idle_timeout_s: int = Field(default=0, ge=0, le=86400)
+    replicas: int = Field(default=1, ge=1, le=8)
+    gpu_layers: Annotated[int, Field(ge=0, le=10000)] | Literal["auto", "all"] = "auto"
+    devices: list[Device] | None = Field(default=None, min_length=1, max_length=8)
+    gpu_reserve_mib: int = Field(default=1024, ge=0, le=1_048_576)
+    memory_mib: int | None = Field(default=None, ge=1, le=4_194_304)
+    cache_ram_mib: int = Field(default=0, ge=0, le=1_048_576)
+    ctx_size: int = Field(default=4096, ge=256, le=1_048_576)
+    parallel: int = Field(default=1, ge=1, le=64)
+    threads: int | None = Field(default=None, ge=1, le=1024)
+
+    @model_validator(mode="after")
+    def check_local(self) -> Self:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}", self.name):
+            raise ValueError("invalid local model name")
+        if not self.model_path.lower().endswith(".gguf") or re.search(
+            r"[\x00-\x1f]", self.model_path
+        ):
+            raise ValueError("model_path must name a GGUF file")
+        if self.download_url is not None:
+            url = urlsplit(self.download_url)
+            if (
+                not self.sha256
+                or url.scheme != "https"
+                or not url.hostname
+                or url.username is not None
+                or url.password is not None
+                or url.port == 0
+                or re.search(r"[\s\\?#\x00-\x1f\x7f]", self.download_url)
+            ):
+                raise ValueError("download_url requires a plain HTTPS URL and sha256")
+        if self.devices is not None and (
+            len(self.devices) != self.replicas
+            or self.gpu_layers == 0
+            or any(d.lower() == "none" for d in self.devices)
+        ):
+            raise ValueError("use one GPU device per replica, or gpu_layers: 0 without devices")
+        if self.ctx_size < self.parallel * 256:
+            raise ValueError("ctx_size must allow at least 256 tokens per slot")
+        return self
+
+
+def _kind(value: object) -> str:
+    if isinstance(value, LocalModel) or (isinstance(value, dict) and "runtime" in value):
+        return "managed"
+    return "http"
+
+
+Backend = Annotated[
+    Annotated[Model, Tag("http")] | Annotated[LocalModel, Tag("managed")], Discriminator(_kind)
+]
+
+
+class Serving(Strict):
+    startup_timeout_s: int = Field(default=120, ge=1, le=3600)
+    health_interval_ms: Millis = 2000
+    health_timeout_ms: Millis = 1500
+    failure_threshold: int = Field(default=3, ge=1, le=50)
+    restart_backoff_ms: Millis = 1000
+    max_backoff_ms: Millis = 30000
+    shutdown_timeout_s: int = Field(default=5, ge=1, le=120)
+    memory_budget_mib: int | None = Field(default=None, ge=1, le=16_777_216)
+    admin_key_env: EnvName | None = None
+    _admin_key: SecretStr | None = PrivateAttr(default=None)
+
+    @model_validator(mode="after")
+    def validate_options(self) -> Self:
+        if self.max_backoff_ms < self.restart_backoff_ms:
+            raise ValueError("max_backoff_ms must cover restart_backoff_ms")
+        if self.admin_key_env:
+            self._admin_key = secret(self.admin_key_env, client=True)
+        return self
+
+    def admin_key(self) -> str | None:
+        return self._admin_key.get_secret_value() if self._admin_key else None
 
 
 class Service(Strict):
@@ -149,26 +248,51 @@ class Policy(Strict):
 
 
 class Settings(Strict):
-    models: list[Model] = Field(min_length=1, max_length=128)
+    models: list[Backend] = Field(min_length=1, max_length=128)
     policy: Policy = Field(default_factory=Policy)
+    serving: Serving = Field(default_factory=Serving)
     services: list[Service] = Field(default_factory=list, max_length=128)
     labels: dict[Identifier, list[str]] = Field(default_factory=dict)
     revision: Identifier = "v1"
     log_requests: bool = False
 
-    def groups(self) -> dict[str, list[Model]]:
+    _base: Path = PrivateAttr(default_factory=Path.cwd)
+
+    def path_for(self, model: LocalModel) -> Path:
+        return self._base / Path(model.model_path).expanduser()
+
+    def local_models(self) -> list[LocalModel]:
+        return [m for m in self.models if isinstance(m, LocalModel)]
+
+    def groups(self) -> dict[str, list[Backend]]:
         routes = defaultdict(list)
         for model in self.models:
             routes[model.route].append(model)
+        for local in self.local_models():
+            if local.name in routes and routes[local.name] != [local]:
+                raise ValueError("local name conflicts with another route or model")
+            routes[local.name] = [local]
         return dict(routes)
 
     @model_validator(mode="after")
     def validate_routes(self) -> Self:
+        local = self.local_models()
+        if len({m.name for m in local}) != len(local) or sum(m.replicas for m in local) > 32:
+            raise ValueError("use unique local names and at most 32 replicas in total")
+        if self.serving.admin_key() in {s.key() for s in self.services}:
+            raise ValueError("use a separate admin key")
+        budget = self.serving.memory_budget_mib
+        if budget is not None:
+            if any(m.memory_mib is None for m in local):
+                raise ValueError("each managed replica needs memory_mib when setting a budget")
+            eager = sum((m.memory_mib or 0) * m.replicas for m in local if m.auto_start)
+            if eager > budget or any((m.memory_mib or 0) * m.replicas > budget for m in local):
+                raise ValueError("models exceed memory_budget_mib")
         groups = self.groups()
         for targets in groups.values():
             if len(targets) > 8:
                 raise ValueError("at most eight models per route")
-            if len({(m.url, m.name) for m in targets}) != len(targets):
+            if len({(getattr(m, "url", None), m.name) for m in targets}) != len(targets):
                 raise ValueError("duplicate model and URL within one route")
         if len({s.id for s in self.services}) != len(self.services) or len(
             {s.key() for s in self.services}
@@ -206,4 +330,6 @@ def parse_config(text: str | bytes) -> Settings:
 
 def load_config(path: str | Path) -> Settings:
     with Path(path).open("rb") as src:
-        return parse_config(src.read(131_073))
+        settings = parse_config(src.read(131_073))
+    settings._base = Path(path).resolve().parent
+    return settings
