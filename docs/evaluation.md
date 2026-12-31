@@ -31,6 +31,18 @@ uv run python -m tools.verify_serving --device MTL0
 
 실험마다 임시 루프백 포트를 사용하고 직접 시작한 모델 서버만 종료합니다. 결과는 `local-reports/`에 저장됩니다. `uv run python -m tools.verify_reports`는 모델을 실행하지 않고 저장소의 관측 기록과 설정이 맞는지 검사합니다.
 
+### 응답이 정상 도착해도 내용이 틀릴 때
+
+`local.yaml`로 게이트웨이를 띄운 상태에서 다음 [SDK 예제](../tools/sdk_example.py)를 실행했습니다. 각 명령은 같은 질문을 일반 응답과 스트리밍으로 한 번씩 보냅니다.
+
+```sh
+uv run python -m tools.sdk_example --model qwen-small --expect 4
+uv run python -m tools.sdk_example --model qwen-large --expect 4
+uv run python -m tools.sdk_example --model qwen-small --prompt 'Reply with just PONG.' --expect PONG
+```
+
+기본 산술 질문에서는 두 모델이 모두 두 번씩 `4`를 답했습니다. 마지막 명령에서 0.5B는 두 번 모두 `POGGUN`을 반환했습니다. 요청 자체는 성공했지만 기대한 문자열과 일치한 횟수는 0/2였고 예제는 종료 코드 1을 반환했습니다. 이 비교는 클라이언트에서 수행하며 추가 모델 호출을 유발하지 않습니다. 특정 라벨만 허용하고 실패할 때 다른 모델을 시도하려면 [라우트의 labels 설정](operations.md)을 사용하세요.
+
 ## 1. 별도로 운영하는 두 서버에 URL로 연결한 실험
 
 [설정](../examples/llama-cpp.yaml) · [일곱 요청의 원본](../reports/process-recovery.json) · [Python SDK 클라이언트](../tools/sdk_example.py)
@@ -45,7 +57,7 @@ uv run python -m tools.verify_serving --device MTL0
 | 6 | 주 서버 재시작과 차단 시간 만료 | `probe` | qwen-small |
 | 7 | 정상 복귀 | `call` | qwen-small |
 
-재현하려면 아래의 두 모델 서버를 시작한 후 `uv run relayscope-gateway examples/llama-cpp.yaml`을 실행합니다. 별도의 터미널에서 `uv run python -m tools.sdk_example`을 실행하면 일반 응답과 스트리밍이 한 건씩 발생합니다. 주 서버만 중지하고 같은 명령을 반복한 뒤 [README의 curl 예시](../README.md)를 한 번 실행합니다. 주 서버를 재시작하고 차단 시간 15초가 지나면 같은 SDK 명령으로 복귀를 확인할 수 있습니다.
+재현하려면 아래의 두 모델 서버를 시작한 후 `uv run relayscope-gateway examples/llama-cpp.yaml`을 실행합니다. 별도의 터미널에서 `uv run python -m tools.sdk_example --prompt 'Reply with just PONG.'`을 실행하면 일반 응답과 스트리밍이 한 건씩 발생합니다. 주 서버만 중지하고 같은 명령을 반복한 뒤 [README의 curl 예시](../README.md)를 한 번 실행합니다. 주 서버를 재시작하고 차단 시간 15초가 지나면 같은 SDK 명령으로 복귀를 확인할 수 있습니다.
 
 ## 2. 재시도 정책 비교
 

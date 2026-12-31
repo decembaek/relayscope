@@ -41,6 +41,16 @@ curl -i http://127.0.0.1:8787/v1/chat/completions \
 
 응답의 `model`에는 요청한 이름이 들어갑니다. 실제 응답한 모델과 복제본은 `X-Relay-Model`, `X-Relay-Replica` 헤더로 확인합니다. `"stream": true`로 SSE 스트리밍을 켤 수 있습니다. [Python SDK 예제](tools/sdk_example.py)도 같은 주소를 사용합니다.
 
+uv 환경에서 다음 예제를 실행하면 모델 목록을 보거나 특정 모델의 일반 응답과 스트리밍 응답을 비교할 수 있습니다.
+
+```sh
+uv run python -m tools.sdk_example --list
+uv run python -m tools.sdk_example --model qwen-large --expect 4
+uv run python -m tools.sdk_example --model qwen-small --prompt '오늘 할 일을 한 줄로 추천해 줘.'
+```
+
+기본 질문은 2+2입니다. `--expect`를 주면 양쪽 답을 공백 제거 후 비교합니다. 한쪽이라도 다르면 종료 코드 1을 반환합니다. [HTTP 요청이 성공해도 기대한 답이 나오지 않은 사례](docs/evaluation.md)도 기록했습니다.
+
 ### 이미 받은 GGUF가 있다면
 
 `my.local.yaml`에 아래처럼 적습니다. 상대 경로는 YAML 파일 위치를 기준으로 해석합니다. `--setup my.local.yaml`로 실행 파일을 준비한 뒤 `relayscope-gateway my.local.yaml`로 시작합니다.
